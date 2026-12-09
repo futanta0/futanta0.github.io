@@ -1,0 +1,3156 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>গল্পে শব্দভাণ্ডার — Word Smart I (850 IBA/GRE Edition)</title>
+
+  <!-- Google Fonts: Hind Siliguri (Bangla) + Plus Jakarta Sans (English) + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            bn: ['"Hind Siliguri"', 'sans-serif'],
+            en: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#1E293B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF9F6;
+      color: #1E293B;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #0F172A;
+      color: #E2E8F0;
+    }
+
+    /* Clickable vocabulary word tokens inside Bangla story */
+    .vocab-word {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      padding: 0.04rem 0.48rem;
+      margin: 0 0.1rem;
+      border-radius: 0.45rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: rgba(67, 56, 202, 0.09);
+      color: #3730A3;
+      border-bottom: 2px solid #D97706;
+      line-height: 1.45;
+    }
+    .vocab-word:hover {
+      background-color: rgba(67, 56, 202, 0.18);
+      transform: translateY(-1px);
+    }
+    .vocab-word.active-word {
+      background-color: #4338CA;
+      color: #FFFFFF;
+      border-bottom-color: #F59E0B;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.32);
+    }
+    .vocab-word.learned {
+      background-color: rgba(5, 150, 105, 0.12);
+      color: #047857;
+      border-bottom-color: #10B981;
+    }
+    .vocab-word.learned.active-word {
+      background-color: #059669;
+      color: #FFFFFF;
+    }
+    .vocab-word.bookmarked {
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.6);
+    }
+
+    html.dark .vocab-word {
+      background-color: rgba(129, 140, 248, 0.16);
+      color: #A5B4FC;
+      border-bottom-color: #F59E0B;
+    }
+    html.dark .vocab-word:hover {
+      background-color: rgba(129, 140, 248, 0.28);
+    }
+    html.dark .vocab-word.active-word {
+      background-color: #6366F1;
+      color: #FFFFFF;
+    }
+    html.dark .vocab-word.learned {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      border-bottom-color: #10B981;
+    }
+    html.dark .vocab-word.learned.active-word {
+      background-color: #059669;
+      color: #FFFFFF;
+    }
+
+    /* Subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .skeleton {
+      animation: pulseSoft 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-900 dark:selection:bg-indigo-800 dark:selection:text-white">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-md shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                গল্পে শব্দভাণ্ডার — Word Smart I
+              </h1>
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">850 IBA/GRE</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">১৭ খণ্ড • ৮৫ অধ্যায় • বাংলাদেশ ব্যাংক, IBA ও GMAT/GRE প্রস্তুতি</p>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Compact Stats Pills (Desktop) -->
+          <div class="hidden xl:flex items-center gap-2 mr-1">
+            <div class="flex flex-col items-end">
+              <span id="progress-text" class="text-[11px] font-bold text-slate-700 dark:text-slate-300">০ / ৮৫০ শেখা</span>
+              <div class="w-28 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-0.5">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+            <span id="cached-stat-pill" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="ক্যাশড অধ্যায়">Ch: 5/85</span>
+            <span id="bookmark-stat-pill" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800" title="বুকমার্ক / কঠিন শব্দ">★ 0</span>
+          </div>
+
+          <!-- Backup Export / Import -->
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
+            <button id="btn-export" title="ব্যাকআপ ডাউনলোড করুন (JSON)" class="px-2 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition flex items-center gap-1">
+              <span>⬇</span><span class="hidden sm:inline">ব্যাকআপ</span>
+            </button>
+            <button id="btn-import" title="ব্যাকআপ রিস্টোর করুন (JSON)" class="px-2 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition flex items-center gap-1">
+              <span>⬆</span><span class="hidden sm:inline">রিস্টোর</span>
+            </button>
+            <input id="import-file-input" type="file" accept="application/json" class="hidden" />
+          </div>
+
+          <!-- Font Size Adjuster -->
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
+            <button id="btn-font-dec" title="ফন্ট ছোট করুন" class="px-2 py-1 text-xs font-en font-bold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition">A-</button>
+            <button id="btn-font-inc" title="ফন্ট বড় করুন" class="px-2 py-1 text-xs font-en font-bold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition">A+</button>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button id="btn-theme" title="থিম পরিবর্তন করুন" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile/Tablet Compact Progress Bar -->
+      <div class="xl:hidden mt-2 flex items-center justify-between gap-3 text-[11px]">
+        <span id="progress-text-mobile" class="font-bold text-slate-700 dark:text-slate-300 shrink-0">০/৮৫০ শেখা</span>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progress-bar-mobile" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <span id="cached-stat-mobile" class="font-mono text-slate-500 dark:text-slate-400 shrink-0">Ch 5/85</span>
+        <span id="bookmark-stat-mobile" class="font-mono text-amber-600 dark:text-amber-400 shrink-0">★ 0</span>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5" aria-label="Main Tabs">
+        <button data-tab="story" class="main-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 shrink-0 bg-indigo-600 text-white shadow-sm">
+          <span>📖</span> গল্প পড়ুন
+        </button>
+        <button data-tab="wordbank" class="main-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🗂️</span> ৮৫০ শব্দভাণ্ডার
+        </button>
+        <button data-tab="quiz" class="main-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🎯</span> IBA কুইজ
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- LEFT COLUMN: Active View -->
+      <div class="w-full lg:flex-1 min-w-0">
+
+        <!-- ==================== VIEW 1: STORY READER ==================== -->
+        <section id="view-story" class="space-y-5">
+          <!-- Volume Selector -->
+          <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                <span>📚</span> উপন্যাসের খণ্ড (খণ্ড ১–১৭ • ৮৫০ শব্দ)
+              </h2>
+              <div class="flex items-center gap-2">
+                <button id="btn-preload-volume" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition flex items-center gap-1.5">
+                  <span>⚡</span> খণ্ডের ৫ অধ্যায় তৈরি করুন
+                </button>
+                <button id="btn-cancel-preload" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+                  ✕ থামান
+                </button>
+              </div>
+            </div>
+
+            <!-- Batch Preload Progress Bar -->
+            <div id="preload-progress-wrap" class="hidden p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-indigo-800 dark:text-indigo-200">
+                <span id="preload-status-text">অধ্যায় লোড হচ্ছে...</span>
+                <span id="preload-pct-text" class="font-mono">0%</span>
+              </div>
+              <div class="w-full h-2 bg-indigo-200 dark:bg-indigo-950 rounded-full overflow-hidden">
+                <div id="preload-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- 17 Volume Tabs -->
+            <div id="volume-tabs" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Active Volume Banner -->
+            <div id="volume-banner" class="p-4 rounded-xl bg-gradient-to-r from-indigo-700 via-indigo-600 to-amber-600 text-white"></div>
+
+            <!-- 5 Chapter Pills for Active Volume -->
+            <div id="chapter-pills" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <!-- Active Chapter Story Card -->
+          <div id="story-container"></div>
+        </section>
+
+        <!-- ==================== VIEW 2: 850-WORD BANK ==================== -->
+        <section id="view-wordbank" class="hidden space-y-4">
+          <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+            <!-- Search & Status Filter -->
+            <div class="flex flex-col md:flex-row gap-3 justify-between">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="search-input" type="text" placeholder="৮৫০ শব্দের মধ্যে খুঁজুন (শব্দ, #নম্বর, ইংরেজি বা বাংলা অর্থ)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
+                <button data-filter="all" class="wb-filter px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm">সব</button>
+                <button data-filter="learned" class="wb-filter px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">শেখা হয়েছে</button>
+                <button data-filter="unlearned" class="wb-filter px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">বাকি আছে</button>
+                <button data-filter="bookmarked" class="wb-filter px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">★ কঠিন</button>
+                <button data-filter="cached" class="wb-filter px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">ক্যাশড</button>
+              </div>
+            </div>
+
+            <!-- Letter Filter Bar (All, A-Z) -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">বর্ণ:</span>
+              <div id="letter-filter-bar" class="flex flex-wrap gap-1"></div>
+            </div>
+
+            <!-- Volume Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-700/70">
+              <div class="flex items-center gap-2">
+                <label for="wb-volume-select" class="text-xs font-semibold text-slate-500 dark:text-slate-400">খণ্ড:</label>
+                <select id="wb-volume-select" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="all">সব খণ্ড (১–১৭)</option>
+                </select>
+              </div>
+              <span id="wb-count-label" class="text-xs font-semibold text-slate-500 dark:text-slate-400">৮৫০টি শব্দ পাওয়া গেছে</span>
+            </div>
+          </div>
+
+          <div id="wordbank-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          <div id="wb-pagination" class="flex items-center justify-center gap-2 pt-2"></div>
+        </section>
+
+        <!-- ==================== VIEW 3: IBA / GRE QUIZ MODE ==================== -->
+        <section id="view-quiz" class="hidden space-y-5">
+          <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-5">
+            <!-- Quiz Setup Header -->
+            <div class="space-y-3 pb-4 border-b border-slate-200 dark:border-slate-700">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900 dark:text-white">IBA / GRE ভার্বাল কুইজ</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">অর্থ, IBA/GRE সমার্থক ও বিপরীত শব্দের ওপর নিজেকে যাচাই করুন</p>
+                </div>
+                <button id="btn-quiz-start" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+                  নতুন কুইজ শুরু করুন
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <select id="quiz-type-select" class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                  <option value="mixed">১. Mixed IBA Verbal Challenge (মিশ্র)</option>
+                  <option value="meaning">২. Meaning Match (Word Smart I অর্থ)</option>
+                  <option value="synonym">৩. IBA/GRE Synonym Drill (সমার্থক)</option>
+                  <option value="antonym">৪. IBA/GRE Antonym Drill (বিপরীত)</option>
+                </select>
+                <select id="quiz-scope-select" class="text-xs font-semibold px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                  <option value="chapter">বর্তমান অধ্যায় (১০ শব্দ)</option>
+                  <option value="volume">বর্তমান খণ্ড (৫০ শব্দ)</option>
+                  <option value="learned">শুধু শেখা শব্দগুলো</option>
+                  <option value="bookmarked">শুধু বুকমার্ক / কঠিন শব্দ</option>
+                  <option value="all10">সব ৮৫০ শব্দ (১০ প্রশ্ন)</option>
+                  <option value="all20">সব ৮৫০ শব্দ (২০ প্রশ্ন)</option>
+                  <option value="all30">সব ৮৫০ শব্দ (৩০ প্রশ্ন)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Quiz Progress & Score -->
+            <div id="quiz-stats-bar" class="hidden space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span id="quiz-q-counter" class="text-slate-600 dark:text-slate-300">প্রশ্ন ১ / ১০</span>
+                <span id="quiz-score-badge" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">স্কোর: ০</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Quiz Body -->
+            <div id="quiz-body" class="space-y-5"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: DESKTOP STICKY INSPECTOR PANEL -->
+      <aside id="desktop-inspector" class="hidden lg:block w-[435px] shrink-0 sticky top-28">
+        <div id="inspector-desktop-card" class="bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg overflow-hidden max-h-[calc(100vh-8.5rem)] flex flex-col"></div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ==================== MOBILE SLIDE-UP MODAL INSPECTOR ==================== -->
+  <div id="mobile-modal-backdrop" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden items-end justify-center">
+    <div id="mobile-modal-sheet" class="w-full max-h-[90vh] bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl border-t border-slate-200 dark:border-slate-700 flex flex-col animate-slide-up overflow-hidden"></div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-10 py-6 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>গল্পে শব্দভাণ্ডার — Word Smart I (850 IBA/GRE Edition) • বাংলাদেশ ব্যাংক, IBA ও GMAT/GRE শব্দভাণ্ডার প্রস্তুতির ইন্টারেক্টিভ মাধ্যম</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    /* =========================================================================
+       1. COMPLETE 850-WORD MASTER DATASET (WORD SMART I — VERBATIM 1 TO 850)
+       ========================================================================= */
+    const RAW_850_WORDS = `1|Abase|to humiliate
+2|Abash|to embarrass
+3|Abate|to reduce
+4|Abdicate|to step down from a position of power or responsibility
+5|Aberration|something not typical
+6|Abet|to support or encourage someone, especially someone who has done something wrong
+7|Abeyance|suspension
+8|Abhor|to hate
+9|Abject|hopeless
+10|Abjure|to refrain from
+11|Abnegate|to reject
+12|Abomination|extreme hatred
+13|Aboriginal|native
+14|Abortive|unsuccessful
+15|Abound|to be very numerous
+16|Abridge|to shorten
+17|Abrogate|to nullify
+18|Absolute|total
+19|Absolve|to free from blame
+20|Abstinent|voluntarily not doing something
+21|Abstract|theoretical
+22|Abstruse|difficult to understand
+23|Abysmal|extremely hopeless; bottomless
+24|Accede|to give in
+25|Accentuate|to emphasize
+26|Access|the right or ability to approach, enter or use
+27|Acclaim|to praise publicly and enthusiastically
+28|Accolade|an honor
+29|Accord|to agree
+30|Accost|to approach and speak to someone
+31|Accouterments|personal clothing, accessories or equipment
+32|Accrue|to accumulate over time
+33|Acerbic|bitter; sour; severe
+34|Acquiesce|to comply passively
+35|Acquisitive|greedy
+36|Acquit|to find not guilty
+37|Acrid|harsh
+38|Acrimonious|bitter
+39|Acronym|a word made up of the initials of other words
+40|Acumen|mental sharpness
+41|Acute|sharp
+42|Ad-lib|to improvise
+43|Adage|a proverb
+44|Adamant|stubborn
+45|Address|to direct one's attention to
+46|Adduce|to bring forward as an example or as proof
+47|Adherent|supporter
+48|Adjourn|to postpone
+49|Adjunct|something added to or connected with something else
+50|Admonish|to warn
+51|Adroit|skillful
+52|Advent|arrival
+53|Adventitious|accidental
+54|Advocate|a person who argues in favor of a position
+55|Affidavit|a sworn written statement made before an official
+56|Affiliate|to become closely associated with
+57|Affliction|misery
+58|Afford|to supply
+59|Affront|a deliberate act of disrespect
+60|Aftermath|consequence
+61|Aggrandize|to exaggerate
+62|Aggrieve|to mistreat
+63|Aghast|terrified
+64|Alacrity|cheerful promptness
+65|Alchemy|a seemingly magical process of transformation
+66|Alienate|to estrange
+67|Allege|to assert without proof
+68|Allegiance|loyalty
+69|Allegory|a story in which the characters are symbols with moral or spiritual meanings
+70|Alleviate|to relieve
+71|Allocate|to distribute
+72|Alloy|a combination, usually of metals
+73|Allusion|an indirect reference
+74|Aloof|uninvolved
+75|Altruism|devotion to the interest of others
+76|Ambience|atmosphere
+77|Ambiguous|unclear in meaning
+78|Ambivalent|undecided
+79|Ameliorate|to make better
+80|Amenable|obedient
+81|Amenity|attractive or comfortable feature
+82|Amiable|friendly
+83|Amnesty|an official pardon for a group of people who have violated a law or policy
+84|Amoral|lacking a sense of right and wrong
+85|Amorous|in love in a sexual way
+86|Amorphous|shapeless
+87|Anachronism|something out of place in time or history
+88|Analogy|a comparison
+89|Anarchy|disorder
+90|Anecdote|a short account of a humorous or revealing incident
+91|Anguish|agonizing physical or mental pain
+92|Animosity|ill will
+93|Anomaly|irregularity
+94|Antecedent|something that provides a model for something that came after it
+95|Antipathy|dislike
+96|Antithesis|the direct opposite
+97|Apartheid|the abhorrent policy of racial segregation and oppression in South Africa
+98|Apathy|lack of interest
+99|Aphorism|proverb
+100|Apocalypse|revelation
+101|Apocryphal|of dubious authenticity
+102|Apotheosis|the perfect example of something
+103|Appease|to pacify by giving in to
+104|Appreciate|to increase in value
+105|Apprehensive|anxious
+106|Approbation|approval; praise
+107|Appropriate|to take without permission; to set aside for a particular use
+108|Aptitude|capacity for learning
+109|Arbiter|a judge
+110|Arbitrary|random
+111|Arcane|known only to a select few
+112|Archaic|ancient
+113|Archetype|an original model or pattern
+114|Ardent|passionate
+115|Arduous|difficult
+116|Aristocratic|noble birth; snobbish
+117|Artful|dishonest; crafty
+118|Artifice|a clever trick
+119|Ascendancy|domination
+120|Ascetic|practicing self-denial
+121|Assiduous|hardworking
+122|Assimilate|to absorb
+123|Assuage|to soothe
+124|Astute|keen in judgement
+125|Attrition|gradual wearing away, weakening or loss
+126|Audacity|boldness
+127|Augment|to increase
+128|Auspicious|favorable
+129|Austere|unadorned
+130|Autocratic|extremely bossy
+131|Autonomous|acting independently
+132|Avarice|excessive love of riches
+133|Avow|to declare boldly
+134|Avuncular|like a nice uncle
+135|Awry|off course; twisted to one side
+136|Axiom|a widely accepted saying
+137|Banal|unoriginal
+138|Bane|cause of harm; poison
+139|Bastion|fortified place
+140|Beget|to lead to
+141|Belabor|to go over repeatedly or to an absurd extent
+142|Beleaguer|to harass; crowd
+143|Belie|to contradict
+144|Belittle|to make seem little
+145|Belligerent|quarrelsome
+146|Bemused|confused; bewildered
+147|Benefactor|one who provides help in the form of a gift or donation
+148|Benevolent|generous
+149|Benign|not harmful
+150|Bequest|something left to someone in a will
+151|Bereaved|left desolate, through death
+152|Beset|to harass; to surround
+153|Blasphemy|an insult to something held sacred
+154|Blatant|offensively noisy; glaring
+155|Blithe|carefree; cheerful
+156|Bourgeois|middle class; conventional
+157|Bovine|cowlike
+158|Brevity|briefness
+159|Broach|to open up a delicate subject for discussion
+160|Bucolic|countrylike
+161|Bureaucracy|a system of government administration consisting of many offices, especially one run according to inflexible and inefficient rules
+162|Burgeon|to expand; to flourish
+163|Burlesque|a ludicrous, mocking or exaggerated imitation
+164|Cacophony|harsh-sounding mixture of words, voices or sounds
+165|Cadence|the rise and fall of sounds
+166|Cajole|to persuade someone to do something he or she doesn't want to do
+167|Callow|immature
+168|Candor|sincere honesty
+169|Capitalism|an economic system in which businesses are owned by private citizens
+170|Capitulate|to surrender
+171|Capricious|fickle
+172|Caricature|a portrait or description that is purposely distorted or exaggerated to prove something about its subject
+173|Castigate|to criticize severely
+174|Catalyst|anyone or anything that makes something happen without being directly in it
+175|Categorical|unconditional
+176|Catharsis|purification that brings emotional relief or renewal
+177|Catholic|embracing everything
+178|Caustic|corrosive
+179|Celibacy|abstinence from sex
+180|Censure|to condemn severely for doing something bad
+181|Cerebral|brainy
+182|Chagrin|humiliation
+183|Charisma|a magical-seeming ability to attract followers or inspire loyalty
+184|Charlatan|fraud
+185|Chasm|a deep, gaping hole
+186|Chastise|to discipline
+187|Chicanery|deceitfulness, especially legal or political
+188|Chimera|a foolish fancy
+189|Choleric|hot-tempered
+190|Chronic|lasting a long time
+191|Chronicle|a record of events in order of time
+192|Circuitous|roundabout
+193|Circumlocution|an indirect expression
+194|Circumscribe|to restrict
+195|Circumspect|cautious
+196|Circumvent|to frustrate as though by surrounding
+197|Civil|polite
+198|Clemency|forgiveness; mildness
+199|Cliche|an overused saying or idea
+200|Clique|an exclusive group bound together by some shared quality or interest
+201|Coalesce|to unite
+202|Coerce|to force someone to do or not to do something
+203|Cogent|powerfully convincing
+204|Cognitive|dealing with how we know the world around us through our senses
+205|Cognizant|aware; conscious
+206|Coherent|holding together; making sense
+207|Colloquial|informal in language
+208|Collusion|secret cooperation
+209|Commensurate|proportionate; equal
+210|Compelling|forceful
+211|Compendium|a summary
+212|Complacent|overly pleased with oneself
+213|Complement|to be the perfect counterpart
+214|Complicity|participation in wrongdoing
+215|Comprehensive|including everything
+216|Comprise|to consist of
+217|Conciliatory|attempting to resolve a dispute through goodwill
+218|Concise|succinct
+219|Concord|agreement
+220|Concurrent|happening at the same time
+221|Condescend|to stoop down to someone's level
+222|Condone|to permit to happen
+223|Conducive|promoting
+224|Confluence|the place where rivers begin to flow together
+225|Congenial|pleasant
+226|Congenital|a trait or condition acquired at birth by nature
+227|Conjecture|to guess
+228|Conjure|to summon or bring into being as if by magic
+229|Connoisseur|an expert, particularly in matters of art or taste
+230|Consecrate|to make or declare sacred
+231|Consensus|general agreement
+232|Consonant|in agreement
+233|Construe|to interpret
+234|Consummate|to complete; supremely skillful
+235|Contentious|quarrelsome
+236|Contiguous|side by side
+237|Contingent|dependent; possible
+238|Contrite|admitting guilt
+239|Contrived|artificial
+240|Conventional|common
+241|Convivial|festive
+242|Copious|abundant
+243|Corollary|a natural consequence
+244|Corroborate|to back up with evidence
+245|Cosmopolitan|at home in many places or situations
+246|Countenance|facial expression
+247|Coup|a brilliant victory or accomplishment
+248|Covenant|a solemn agreement
+249|Covert|hidden
+250|Covet|to wish for enviously
+251|Credulous|gullible
+252|Criterion|basis for judgment
+253|Cryptic|mysterious
+254|Culinary|relating to cooking or the kitchen
+255|Culminate|to reach full effect
+256|Culpable|guilty
+257|Cursory|superficial
+258|Curtail|to shorten
+259|Cynic|one who believes humans are motivated only by selfishness
+260|Daunt|to intimidate
+261|Dearth|scarcity
+262|Debacle|overwhelming defeat
+263|Debauchery|excessive intemperance
+264|Debilitate|to weaken
+265|Decadent|decaying in morals
+266|Decimate|to kill or destroy a large part of
+267|Decorous|orderly
+268|Deduce|to conclude from the evidence
+269|Defame|to ruin the good name of
+270|Deference|submission to another's will
+271|Definitive|conclusive
+272|Degenerate|to deteriorate
+273|Deleterious|harmful
+274|Delineate|to describe accurately
+275|Delude|to deceive
+276|Deluge|a flood
+277|Demagogue|a leader of the people who manipulates the public
+278|Denizen|inhabitant
+279|Depravity|extreme wickedness or corruption
+280|Deprecate|to express disapproval of
+281|Deride|to make fun of
+282|Derogatory|degrading
+283|Desiccate|to dry out
+284|Despondent|extremely depressed
+285|Despot|an absolute ruler
+286|Destitute|utterly lacking
+287|Desultory|without a plan or purpose
+288|Dialectical|approaching truth through discussions
+289|Dictum|a proverb
+290|Didactic|morally instructive
+291|Diffident|lacking in self-confidence
+292|Digress|to stray from the main subject
+293|Dilettante|someone with superficial knowledge of the arts
+294|Discern|to perceive clearly
+295|Discreet|judiciously reserved
+296|Discrete|distinct
+297|Discriminate|to differentiate
+298|Disdain|arrogant scorn
+299|Disinterested|unbiased
+300|Disparage|to belittle
+301|Disparate|different
+302|Disseminate|to scatter
+303|Dissipate|to thin out, drift away, or dissolve
+304|Dissolution|the breaking up or dissolving of something into parts
+305|Distend|to extend greatly
+306|Distinguish|to tell apart
+307|Docile|easily taught
+308|Doctrinaire|dogmatic
+309|Dogmatic|arrogantly assertive of unproven ideas
+310|Domestic|having to do with the household or family
+311|Dormant|inactive
+312|Dubious|uncertain
+313|Duplicity|the act of being two-faced
+314|Ebullient|bubbling with excitement
+315|Eccentric|not conventional
+316|Eclectic|drawn from many sources
+317|Edify|to instruct, especially in moral or religious matters
+318|Efface|to rub away the features of
+319|Effusion|a pouring of
+320|Egalitarian|believing in the social and economic equality of people
+321|Egocentric|selfish
+322|Egregious|extremely bad
+323|Elicit|to call forth
+324|Elliptical|obscure
+325|Elusive|hard to pin down
+326|Emigrate|to move to a new country
+327|Eminent|outstanding
+328|Empirical|relying on experience or observation
+329|Emulate|to strive to equal or excel, usually through imitation
+330|Encroach|to make gradual inroads into
+331|Endemic|native
+332|Enervate|to weaken gradually
+333|Enfranchise|to grant the privileges of citizenship, especially the right to vote
+334|Engender|to cause
+335|Enigma|a mystery
+336|Enormity|extreme evil
+337|Ephemeral|lasting a very short time
+338|Epigram|a brief and usually witty or satirical saying
+339|Epitome|a brief summary that captures the meaning of the whole
+340|Equanimity|calm
+341|Equitable|fair
+342|Equivocal|capable of being interpreted in more than one way
+343|Erudite|scholarly
+344|Esoteric|hard to understand
+345|Espouse|to support
+346|Ethereal|heavenly
+347|Euphemism|a pleasant expression used in place of an unpleasant one
+348|Evanescent|happening for only a brief period
+349|Exacerbate|to make worse
+350|Exacting|extremely demanding
+351|Exalt|to glorify
+352|Exasperate|to annoy
+353|Exemplify|to serve as an example
+354|Exhaustive|thorough
+355|Exhort|to urge strongly
+356|Exigency|an emergency
+357|Existential|the thought that human beings are responsible for their own actions
+358|Exonerate|to free from blame
+359|Expatriate|to move away from one's native land
+360|Expedient|practical
+361|Expedite|to speed up or ease the progress of
+362|Explicit|clearly and directly expressed
+363|Extol|to praise
+364|Extraneous|unnecessary
+365|Extrapolate|to project or deduce from something known
+366|Extricate|to free from difficulty
+367|Extrovert|an open, outgoing person
+368|Exult|to rejoice
+369|Fabrication|a lie
+370|Facetious|humorous
+371|Facile|superficial; fluent
+372|Faction|a small group within a larger group, united around some cause
+373|Farcical|absurd
+374|Fastidious|meticulous
+375|Fatalist|someone who believes that future events are already determined and that humans are powerless to change them
+376|Fatuous|foolish
+377|Fauna|animals
+378|Fecund|productive
+379|Felicity|happiness
+380|Fervor|ardor
+381|Fetter|to restrain
+382|Fidelity|loyalty
+383|Figurative|metaphorical
+384|Finesse|subtlety
+385|Flagrant|scandalous, obvious
+386|Flaunt|to brag
+387|Flout|to disregard something out of disrespect
+388|Foible|a minor character flaw
+389|Foment|to stir up
+390|Forbear|to refrain from
+391|Forgo|to do without
+392|Forsake|to abandon
+393|Fortuitous|accidental
+394|Founder|to collapse
+395|Fraternal|like brothers
+396|Frenetic|fast and energetic in a rather wild and uncontrolled way
+397|Frugal|economical
+398|Furtive|secretive
+399|Futile|useless; hopeless
+400|Garrulous|talkative
+401|Genre|a type, especially of art or writing
+402|Genteel|refined
+403|Gesticulate|to make gestures, especially when speaking or in place of speaking
+404|Glut|surplus
+405|Grandiloquent|using a lot of big, fancy words in an attempt to sound impressive
+406|Grandiose|absurdly exaggerated
+407|Gratuitous|uncalled for
+408|Gravity|seriousness
+409|Gregarious|sociable
+410|Guile|duplicity
+411|Hackneyed|overused
+412|Hapless|unlucky
+413|Harbinger|a signal of
+414|Hedonism|to chase after pleasure as a way of life
+415|Hegemony|leadership, especially of one nation over another
+416|Heresy|any belief that is strongly opposed to established beliefs
+417|Hermetic|unable to be affected by external influence
+418|Heyday|golden age
+419|Hiatus|a break or interruption, often from work
+420|Hierarchy|an organization based on rank or degree
+421|Histrionic|overly dramatic
+422|Homily|a sermon
+423|Homogeneous|made entirely of one thing
+424|Husbandry|thrifty management of resources
+425|Hyperbole|exaggeration
+426|Hypothetical|uncertain
+427|Iconoclast|one who attacks popular beliefs or institutions
+428|Ideology|a system of social or political ideas
+429|Idiosyncrasy|an eccentricity
+430|Idyllic|charming in a rustic way
+431|Ignominy|deep disgrace
+432|Illicit|illegal
+433|Imminent|just about to happen
+434|Immutable|unchangeable
+435|Impartial|unbiased
+436|Impeccable|flawless
+437|Imperial|like an emperor or an empire
+438|Impervious|impenetrable
+439|Impetuous|extremely impatient
+440|Implement|to carry out
+441|Impotent|powerless
+442|Impugn|to attack, especially to attack the truth or integrity of something
+443|Inane|silly
+444|Inaugurate|to induct formally into office
+445|Incandescent|brilliant
+446|Incantation|a chant
+447|Incense|to make very angry
+448|Incessant|unceasing
+449|Incipient|emerging
+450|Incisive|cutting right to the heart of the matter
+451|Incongruous|not consistent
+452|Incorrigible|incapable of being reformed
+453|Increment|one in a series of increases
+454|Indifferent|not caring one way or the other
+455|Indigenous|native
+456|Indigent|poor
+457|Indignant|angry, especially as a result of something unjust or unworthy
+458|Indolent|lazy
+459|Indulgent|yielding to desire
+460|Ineffable|incapable of being expressed or described
+461|Inept|clumsy
+462|Inert|inactive
+463|Inexorable|inevitable
+464|Infamous|having an extremely bad reputation
+465|Infatuated|foolishly passionate or attracted
+466|Infer|to conclude
+467|Infinitesimal|very very small
+468|Ingenuous|charmingly naive
+469|Inherent|part of the essential nature of something
+470|Injunction|a command or order, especially a court order
+471|Innate|existing since birth
+472|Innocuous|harmless; banal
+473|Inordinate|excessive; unreasonable
+474|Insatiable|impossible to satisfy
+475|Insidious|sneaky
+476|Insinuate|to hint
+477|Insipid|dull
+478|Insolent|arrogant
+479|Instigate|to provoke
+480|Insular|isolated
+481|Insurgent|a rebel against a government
+482|Integral|essential
+483|Intractable|disobedient
+484|Intransigent|stubborn
+485|Intrinsic|inherent
+486|Introspective|tending to think about oneself
+487|Inundate|to flood
+488|Invective|insulting or abusive speech
+489|Inveterate|habitual
+490|Irascible|easily angered or provoked
+491|Ironic|meaning the opposite of what you seem to say
+492|Irrevocable|irreversible
+493|Itinerant|moving from place to place
+494|Judicious|exercising sound judgment
+495|Juxtapose|to place side by side
+496|Kinetic|having to do with motion
+497|Labyrinth|a maze
+498|Laconic|using few words, especially to the point of seeming rude
+499|Lament|to mourn
+500|Lampoon|to mock
+501|Languish|to become weak or depressed
+502|Largess|generosity
+503|Latent|present but not visible
+504|Laud|to praise
+505|Legacy|something handed down from the past
+506|Lethargy|sluggishness
+507|Levity|lightness
+508|Libel|a written or published falsehood that injures the reputation of someone
+509|Litigate|to try in court
+510|Loquacious|talking a lot or too much
+511|Lucid|clear
+512|Lugubrious|exaggeratedly mournful
+513|Luminous|glowing
+514|Machination|scheming activity for an evil purpose
+515|Magnanimous|forgiving
+516|Magnate|a rich, powerful, or very successful business person
+517|Malaise|a feeling of depression, uneasiness
+518|Malfeasance|an illegal act, especially by a public official
+519|Malinger|to pretend to be sick to avoid doing work
+520|Malleable|easy to shape or bend
+521|Mandate|a command or authorization to do something
+522|Manifest|evident
+523|Manifesto|a public declaration of beliefs or principles, usually political ones
+524|Marshal|to arrange in order for the purpose of doing something
+525|Martial|warlike
+526|Martyr|one who makes a show of suffering in order to arouse sympathy
+527|Matriculate|to enroll, especially at a college
+528|Maudlin|silly and overly sentimental
+529|Maverick|a rebel
+530|Maxim|an old saying
+531|Mediate|to help settle differences
+532|Mellifluous|sweetly flowing
+533|Mendacious|dishonest
+534|Mendicant|a beggar
+535|Mentor|a teacher, tutor, counselor or coach
+536|Mercenary|someone who will do anything for money
+537|Mercurial|rapidly changing in mood
+538|Metamorphosis|a magical change in form
+539|Microcosm|the world in miniature
+540|Milieu|environment
+541|Minuscule|tiny
+542|Misanthropic|hating mankind
+543|Mitigate|to moderate the effect of something
+544|Mollify|to soothe
+545|Monolithic|massive, solid, uniform and unyielding
+546|Moribund|dying
+547|Morose|gloomy
+548|Mortify|to humiliate
+549|Mundane|ordinary
+550|Munificent|lavish
+551|Myopia|nearsightedness
+552|Myriad|a huge number
+553|Narcissism|excessive love of one's body or oneself
+554|Nebulous|vague
+555|Nefarious|evil
+556|Neologism|a new usage of a word
+557|Nepotism|showing favoritism to friends or family in business or politics
+558|Nihilism|the belief that there are no values or morals in the universe
+559|Nominal|insignificant
+560|Nostalgia|sentimental longing for the past
+561|Notorious|famous for something bad
+562|Novel|new
+563|Noxious|harmful
+564|Nuance|a subtle difference or distinction
+565|Obdurate|stubborn and insensitive
+566|Obfuscate|to confuse
+567|Oblique|indirect
+568|Oblivion|total forgetfulness
+569|Obscure|hard to understand
+570|Obsequious|sucking up to
+571|Obtuse|insensitive
+572|Officious|annoyingly eager to help or advise
+573|Onerous|burdensome
+574|Opaque|impossible to see through or to understand
+575|Opulent|luxurious
+576|Orthodox|conventional, adhering to established principles, especially in religion
+577|Ostensible|apparent but misleading
+578|Ostentatious|showing off
+579|Pacify|to calm someone down
+580|Painstaking|extremely careful
+581|Palliate|to relieve or alleviate something without getting rid of the problem
+582|Palpable|obvious; tangible
+583|Paltry|insignificant
+584|Panacea|something that cures everything
+585|Paradigm|a model or example
+586|Paradox|a true statement or phenomenon that nonetheless seems to contradict itself
+587|Parochial|narrow or confined in point of view
+588|Parody|a satirical imitation
+589|Parsimonious|stingy
+590|Partisan|one who supports a particular person, cause, or idea
+591|Patent|obvious
+592|Paternal|fatherly
+593|Pathology|the science of diseases
+594|Patriarch|the male head of a family or tribe
+595|Patrician|an aristocrat
+596|Patronize|to treat as an inferior
+597|Paucity|scarcity
+598|Peccadillo|a minor offense
+599|Pedantic|boringly scholarly or academic
+600|Pedestrian|banal
+601|Pejorative|negative
+602|Penchant|a strong taste or liking for something
+603|Penitent|repentant
+604|Pensive|thoughtful and sad
+605|Peremptory|dictatorial
+606|Perennial|happening again and again
+607|Perfidy|treachery
+608|Perfunctory|unenthusiastic; careless
+609|Peripatetic|traveling continually
+610|Periphery|the outside edge of something
+611|Perjury|lying under oath
+612|Permeate|to penetrate
+613|Pernicious|deadly
+614|Perquisite|a privilege that goes along with a job
+615|Pertinent|relevant
+616|Perturb|to disturb greatly
+617|Peruse|to read carefully
+618|Pervade|to spread throughout
+619|Petulant|cranky
+620|Philanthropy|love of mankind, expressed by doing good deeds
+621|Philistine|a smugly ignorant person with no appreciation of intellectual or artistic matters
+622|Pious|hypocritical
+623|Pivotal|crucial
+624|Placate|to pacify
+625|Plaintive|expressing sadness or sorrow
+626|Platitude|a dull or trite remark
+627|Plebeian|low class
+628|Plethora|an excess
+629|Poignant|painfully emotional
+630|Polarize|to break up into opposing factions or groupings
+631|Polemic|a powerful argument often made to attack or refute
+632|Ponderous|so large as to be clumsy
+633|Portent|an omen
+634|Postulate|something accepted as true without proof
+635|Pragmatic|practical
+636|Precedent|an earlier example or model of something
+637|Precept|a rule to live by
+638|Precipitate|to cause to happen abruptly
+639|Precipitous|steep
+640|Preclude|to prevent something from ever happening
+641|Precursor|something that goes before and anticipates or paves the way for whatever it is that follows
+642|Predilection|a natural preference for something
+643|Preeminent|better than everyone; outstanding
+644|Preempt|to seize something by prior right
+645|Premise|an assumption
+646|Prepossess|to make a good impression on beforehand
+647|Prerogative|a right or privilege connected exclusively with a position, a person, a class, or a nation
+648|Prevail|to triumph
+649|Pristine|unspoiled
+650|Prodigal|wastefully extravagant
+651|Prodigious|extraordinary; enormous
+652|Prodigy|an extraordinary accomplishment or occurrence
+653|Profane|not having to do with religion
+654|Profess|to declare falsely or pretend
+655|Proficient|skillful
+656|Profligate|extravagantly wasteful and usually wildly immoral
+657|Profound|deep
+658|Profuse|flowing; extravagant
+659|Proletariat|the industrial working class
+660|Proliferate|to spread or grow rapidly
+661|Prolific|abundantly productive
+662|Promulgate|to publicly or formally declare something
+663|Propensity|a natural inclination or tendency
+664|Propitious|marked by favorable signs or conditions
+665|Proponent|an advocate
+666|Proprietary|characteristic of an owner of property
+667|Propriety|good manners
+668|Prosaic|unimaginative
+669|Proscribe|to prohibit
+670|Proselytize|to convert from one religion or doctrine to another
+671|Protagonist|the leading character in a novel, play or other work
+672|Protract|to prolong
+673|Provident|preparing for the future
+674|Provincial|narrow
+675|Provisional|conditional
+676|Proximity|nearness
+677|Prudent|careful; having foresight
+678|Purported|rumored; claimed
+679|Putative|commonly accepted
+680|Qualify|to modify or restrict
+681|Qualitative|having to do with the quality of something
+682|Querulous|complaining
+683|Quixotic|romantic or idealistic to a foolish degree
+684|Ramification|a consequence
+685|Rancor|bitter, long-lasting resentment
+686|Rapacious|greedy
+687|Rebuke|to criticize sharply
+688|Rebut|to argue in opposition to
+689|Recalcitrant|disobedient
+690|Recant|to openly confess error
+691|Reciprocal|interchangeable
+692|Reclusive|withdrawn from society
+693|Recondite|hard to understand
+694|Recrimination|a bitter counter-accusation
+695|Redolent|fragrant
+696|Redundant|unnecessarily repetitive
+697|Refute|to disprove
+698|Reiterate|to repeat
+699|Relegate|to banish
+700|Relentless|unstoppable
+701|Relinquish|to surrender
+702|Remonstrate|to argue against
+703|Renaissance|a rebirth or revival
+704|Renounce|to give up formally or resign
+705|Reparation|compensation
+706|Repercussion|an indirect effect
+707|Replenish|to fill again
+708|Replete|completely filled
+709|Reprehensible|worthy of blame or censure
+710|Reprisal|a military action undertaken in revenge for another
+711|Reproach|to scold, usually in disappointment
+712|Reprove|to criticize mildly
+713|Repudiate|to reject
+714|Requisite|required
+715|Resolute|determined
+716|Respite|a period of rest or relief
+717|Reticent|reluctant to speak, especially about oneself
+718|Revere|to respect highly
+719|Rhetoric|the art of formal speaking or writing
+720|Rigorous|severe
+721|Robust|strong and healthy
+722|Rogue|someone who can't be trusted
+723|Rudimentary|basic; undeveloped
+724|Ruminate|to ponder
+725|Rustic|primitive
+726|Saccharine|excessively or disgustingly sweet
+727|Sacrilege|blasphemy
+728|Sacrosanct|sacred
+729|Sagacious|wise
+730|Salient|standing out
+731|Salutary|curative; healthful
+732|Sanctimonious|affecting religious feeling
+733|Sanguine|optimistic
+734|Sardonic|mocking
+735|Scintillate|to sparkle, either literally or figuratively
+736|Scrupulous|hesitant for ethical reasons
+737|Scrutinize|to examine very carefully
+738|Secular|having nothing to do with religion or spiritual concerns
+739|Sedition|promoting public disorder or rebellion
+740|Sensory|having to do with the senses or sensation
+741|Sentient|conscious
+742|Sequester|to set or keep apart
+743|Serendipity|accidental good fortune
+744|Servile|like a servant
+745|Singular|unique
+746|Slander|to speak badly about someone publicly
+747|Sloth|laziness
+748|Sobriety|the state of being sober; seriousness
+749|Solicitous|anxiously caring or attentive
+750|Solvent|not broke or bankrupt
+751|Soporific|extremely boring
+752|Sordid|filthy
+753|Spawn|to bring forth; to produce a big number
+754|Specious|deceptively plausible or attractive
+755|Sporadic|occurring in bursts every once in a while
+756|Spurious|fake
+757|Squalor|filth
+758|Squander|to waste
+759|Stagnation|motionlessness
+760|Static|not changing or moving
+761|Staunch|firmly committed
+762|Steadfast|loyal
+763|Stigmatize|to set a mark of disgrace upon
+764|Stipulate|to require something as part of an agreement
+765|Stoic|emotionless
+766|Stratum|a level
+767|Stricture|a limitation
+768|Strife|a struggle or clash
+769|Stringent|restrictive
+770|Stymie|to get in the way of
+771|Subjugate|to enslave
+772|Sublime|awesome
+773|Subordinate|inferior
+774|Substantive|essential; solid
+775|Subtle|not obvious
+776|Subversive|insurgent
+777|Succinct|brief and to the point
+778|Succumb|to yield or submit
+779|Supercilious|haughty
+780|Superficial|not thorough
+781|Superfluous|unnecessary
+782|Surfeit|excess or overindulgence in eating or drinking
+783|Surreptitious|sneaky
+784|Surrogate|substitute
+785|Sycophant|one who sucks up to others
+786|Synthesis|the combining of parts to form a whole
+787|Tacit|implied
+788|Taciturn|untalkative by nature
+789|Tangential|only superficially related to the matter at hand
+790|Tangible|touchable
+791|Tantamount|equivalent to
+792|Tautological|redundant
+793|Temerity|boldness
+794|Temperate|mild
+795|Tenable|valid
+796|Tenacious|not letting go
+797|Tenet|a shared principle or belief
+798|Tentative|temporary; uncertain
+799|Tenuous|flimsy
+800|Terse|succinct
+801|Theology|the study of God or religion
+802|Tirade|a prolonged bitter speech
+803|Torpor|inactivity; sluggishness
+804|Touchstone|a test of authenticity or quality
+805|Tout|to brag publicly about
+806|Transcend|to surpass
+807|Transgress|to sin
+808|Transient|temporary
+809|Trepidation|apprehension
+810|Turpitude|shameful wickedness
+811|Ubiquitous|being everywhere at the same time
+812|Unconscionable|not controlled by conscience
+813|Unctuous|oily; insincere
+814|Uniform|the same for everyone
+815|Unremitting|unceasing
+816|Unwitting|ignorant; not aware
+817|Urbane|sophisticated
+818|Usurp|to seize wrongfully
+819|Utilitarian|pragmatic
+820|Utopia|an ideal society
+821|Vacillate|to be indecisive
+822|Vapid|spiritless
+823|Vehement|violent; forceful; intense
+824|Venal|capable of being bribed
+825|Venerate|to treat as something holy, especially because of great age
+826|Veracity|truthfulness
+827|Verbose|using too many words
+828|Verisimilitude|the appearance of truth
+829|Vernacular|slang; idiom
+830|Vestige|remainder; a last trace
+831|Vex|to annoy
+832|Viable|capable of living
+833|Vicarious|living through the experiences of another as though they were one's own experiences
+834|Vicissitude|natural change; change in fortune
+835|Vilify|to defame
+836|Vindicate|to clear from all blame or suspicion
+837|Vindictive|seeking revenge
+838|Virtuoso|a masterful musician
+839|Virulent|full of hate; extremely poisonous
+840|Visionary|someone with impractical goals or ideals about the future
+841|Vitiate|to pollute
+842|Vitriolic|caustic
+843|Vocation|a job
+844|Vociferous|noisy
+845|Volatile|explosive; highly unstable
+846|Volition|conscious choice
+847|Wanton|malicious
+848|Willful|deliberate
+849|Wistful|sadly longing
+850|Zealous|enthusiastically devoted to something`;
+
+    const MASTER_WORDS = RAW_850_WORDS.trim().split("\n").map(line => {
+      const [idStr, word, ...rest] = line.split("|");
+      return [parseInt(idStr, 10), word.trim(), rest.join("|").trim()];
+    });
+
+    const WORD_BY_KEY = {};
+    MASTER_WORDS.forEach(([id, word, en]) => {
+      WORD_BY_KEY[word.toLowerCase()] = {
+        id,
+        word,
+        en,
+        chapter: Math.ceil(id / 10),
+        volume: Math.ceil(id / 50)
+      };
+    });
+
+    /* =========================================================================
+       2. 17 VOLUMES × 5 CHAPTERS = 85 CHAPTERS (CONTINUOUS NOVEL ARC)
+       ========================================================================= */
+    const VOLUMES = [
+      { id: 1, title: "খণ্ড ১: সোনাতলীর অজানা অধ্যায়", desc: "প্রকৌশলী আরিয়ানের সোনাতলী গ্রামে ফিরে আসা, কারখানার দূষণের বিরুদ্ধে প্রথম সংগ্রাম ও গ্রামসভার উত্তাপ।" },
+      { id: 2, title: "খণ্ড ২: ঢাকায় নতুন সংগ্রাম", desc: "উচ্চতর গবেষণা, আইনি লড়াই ও রাজধানীতে প্রভাবশালী চক্রের মুখোমুখি হওয়া।" },
+      { id: 3, title: "খণ্ড ৩: প্রাচীন নথি ও ক্ষমতার খেলা", desc: "গ্রন্থাগারের গোপন সূত্র, কঠোর নীতিবোধ এবং প্রশাসনিক চ্যালেঞ্জ মোকাবিলা।" },
+      { id: 4, title: "খণ্ড ৪: সংবাদপত্র ও সত্যের কলম", desc: "অনুসন্ধানী প্রতিবেদন, আমলাতন্ত্রের জটিলতা এবং তরুণদের ঐক্যবদ্ধ আন্দোলন।" },
+      { id: 5, title: "খণ্ড ৫: সমঝোতা ও ষড়যন্ত্রের জাল", desc: "আন্তর্জাতিক সম্মেলন, গোপন আঁতাত উন্মোচন ও প্রজ্ঞার মাধ্যমে জটিলতা নিরসন।" },
+      { id: 6, title: "খণ্ড ৬: সংকটের ঝড় ও প্রতিরোধ", desc: "অপপ্রচার, প্রাকৃতিক বিপর্যয় ও অসহায় মানুষের পাশে দাঁড়ানোর অদম্য লড়াই।" },
+      { id: 7, title: "খণ্ড ৭: জ্ঞানের আলোকবর্তিকা", desc: "বৈজ্ঞানিক পরীক্ষা, নতুন উদ্ভাবন ও প্রগতিশীল চিন্তার প্রসার।" },
+      { id: 8, title: "খণ্ড ৮: অরণ্য, শিল্প ও সমাজ", desc: "পরিবেশ রক্ষা, ভ্রাতৃত্ববোধ ও প্রচলিত ভণ্ডামির বিরুদ্ধে সোচ্চার প্রতিবাদ।" },
+      { id: 9, title: "খণ্ড ৯: আদালতের লড়াই ও ন্যায়বিচার", desc: "অটল প্রমাণ উপস্থাপন, আইনি নিষেধাজ্ঞা ও দুর্নীতির বিরুদ্ধে চূড়ান্ত অবস্থান।" },
+      { id: 10, title: "খণ্ড ১০: গোলকধাঁধা থেকে আলোর পথে", desc: "জটিল সমস্যার বিচক্ষণ সমাধান, স্বচ্ছতা ও নতুন প্রজন্মের নেতৃত্ব।" },
+      { id: 11, title: "খণ্ড ১১: রূপান্তরের মহাকাব্য", desc: "নতুন উদ্যোগ, মেন্টরদের দিকনির্দেশনা ও সামাজিক রূপান্তরের সূচনা।" },
+      { id: 12, title: "খণ্ড ১২: দ্বন্দ্ব ও দার্শনিক অন্বেষণ", desc: "গোঁড়ামি বনাম যুক্তিবাদ, সুশাসন ও নৈতিকতার কঠিন পরীক্ষা।" },
+      { id: 13, title: "খণ্ড ১৩: প্রজ্ঞা ও জনকল্যাণ", desc: "সত্যের সন্ধানে গভীর অধ্যয়ন, জনসেবা ও আদর্শের জয়গান।" },
+      { id: 14, title: "খণ্ড ১৪: পুনর্জাগরণ ও প্রতিশ্রুতি", desc: "সমাজের পুনর্গঠন, ভুল সংশোধন ও নতুন আশার সঞ্চার।" },
+      { id: 15, title: "খণ্ড ১৫: নীরব বিপ্লব", desc: "দৃঢ় সংকল্প, নৈতিক দৃঢ়তা ও অপশক্তির মুখোশ উন্মোচন।" },
+      { id: 16, title: "খণ্ড ১৬: শৃঙ্খলমুক্তির গান", desc: "সংকীর্ণতা পেরিয়ে বৃহত্তর ঐক্য ও টেকসই উন্নয়নের পথে অগ্রযাত্রা।" },
+      { id: 17, title: "খণ্ড ১৭: চূড়ান্ত শিখরে", desc: "দীর্ঘ সংগ্রামের গৌরবময় পরিসমাপ্তি, বিশ্বমঞ্চে স্বীকৃতি ও চূড়ান্ত বিজয়।" }
+    ];
+
+    function getChapterMeta(chId) {
+      const volId = Math.ceil(chId / 5);
+      const vol = VOLUMES[volId - 1];
+      const custom = {
+        1: { title: "অধ্যায় ১: সোনাতলীর ভাঙা স্বপ্ন", arc: "সোনাতলীতে ফিরে আরিয়ান দেখে নদীর দূষণ ও প্রভাবশালীদের অহংকার।" },
+        2: { title: "অধ্যায় ২: ত্যাগ ও নতুন সংকল্প", arc: "ব্যক্তিগত বিলাসিতা ছেড়ে আরিয়ান দাঁড়ায় অসহায় গ্রামবাসীর পাশে।" },
+        3: { title: "অধ্যায় ৩: বিষাক্ত ধোঁয়া ও কঠিন বাস্তবতা", arc: "কারখানার মালিক রশিদের সাথে আরিয়ানের প্রথম তীব্র সংঘাত।" },
+        4: { title: "অধ্যায় ৪: তিক্ততা ও ন্যায়বিচারের খোঁজ", arc: "আইনি নথি, গোপন তথ্য ও সত্যের পথে আরিয়ানের তীক্ষ্ণ বুদ্ধিমত্তা।" },
+        5: { title: "অধ্যায় ৫: গ্রামসভার উত্তপ্ত বিতর্ক", arc: "বটতলার সভায় প্রমাণের মুখোমুখি রশিদ ও মাস্টারমশাইয়ের সতর্কবার্তা।" }
+      };
+      if (custom[chId]) return custom[chId];
+      const chInVol = ((chId - 1) % 5) + 1;
+      const startW = (chId - 1) * 10 + 1;
+      const endW = chId * 10;
+      return {
+        title: `অধ্যায় ${toBnNum(chId)}: ${vol.title.split(": ")[1]} (পর্ব ${toBnNum(chInVol)})`,
+        arc: `শব্দ #${startW}–#${endW} নিয়ে আরিয়ানের সংগ্রামের ধারাবাহিক অধ্যায়।`
+      };
+    }
+
+    /* =========================================================================
+       3. OFFLINE-READY VOLUME 1 (CHAPTERS 1–5 & ALL 50 IBA/GRE STUDY CARDS)
+       Words #1 (Abase) through #50 (Admonish)
+       ========================================================================= */
+    const PRELOADED_STORIES = {
+      1: [
+        "পাঁচ বছর পর প্রকৌশলী আরিয়ান সোনাতলী গ্রামে ফিরে এসে এক অদ্ভুত পরিবেশের মুখোমুখি হলো। নদীর ওপারে নতুন কারখানার কালো ধোঁয়া দেখে সে বুঝল, শান্ত সোনাতলীর বুকে এটি এক ভয়ংকর [[Aberration]]। প্রকৃতিপ্রেমী আরিয়ান এমন পরিবেশ ধ্বংসকে মনেপ্রাণে [[Abhor]] করত। গ্রামের জেলে পরিবারগুলো তখন নদীর মাছ মরে যাওয়ায় [[Abject]] দারিদ্র্যের মধ্যে দিন কাটাচ্ছিল।",
+        "স্থানীয় প্রভাবশালী চেয়ারম্যানের কাছে গিয়ে সে যখন প্রতিকার চাইল, চেয়ারম্যান তাকে সবার সামনে অপমান করে [[Abase]] ও [[Abash]] করার চেষ্টা করলেন। এমনকি কয়েকজন অসাধু লোক কারখানার মালিককে এই অন্যায় কাজে [[Abet]] করছিল। তবুও আরিয়ানের প্রতিবাদের তীব্রতা এতটুকু [[Abate]] হলো না।",
+        "অনেকেই ভয় দেখিয়ে বলল, আরিয়ান যেন নিজের দায়িত্ব [[Abdicate]] করে শহরে ফিরে যায় এবং তদন্তের কাজ সাময়িকভাবে [[Abeyance]]-এ রাখে। কিন্তু আরিয়ান স্পষ্ট জানিয়ে দিল—সে কোনো লোভের কাছে মাথা নত করবে না, বরং সমস্ত অন্যায় আপস চিরতরে [[Abjure]] করবে।"
+      ],
+      2: [
+        "আরিয়ান নিজের ব্যক্তিগত বিলাসিতা [[Abnegate]] করে গ্রামের মানুষের পাশে দাঁড়ানোর শপথ নিল। কারখানার বিষাক্ত বর্জ্য নদীতে ফেলাটা তার কাছে ছিল এক ভয়ংকর [[Abomination]]। সোনাতলীর এই [[Aboriginal]] জেলে সম্প্রদায়ের মানুষেরা প্রজন্মের পর প্রজন্ম ধরে এই নদীর ওপর নির্ভরশীল, যেখানে একসময় নানা প্রজাতির মাছ [[Abound]] করত।",
+        "প্রথমদিকে প্রশাসনের কাছে করা দুটি আবেদন নানা জটিলতায় [[Abortive]] হয়ে গেল। অনেকেই পরামর্শ দিল আরিয়ান যেন তার দীর্ঘমেয়াদি পরিকল্পনা কিছুটা [[Abridge]] করে ছোট আকারে কাজ করে। কিন্তু আরিয়ান দাবি জানাল, পরিবেশবিধ্বংসী সেই গোপন চুক্তি অবিলম্বে [[Abrogate]] করতে হবে।",
+        "তার মনে ছিল ন্যায়বিচারের প্রতি [[Absolute]] বিশ্বাস। সে নিজে ছিল অত্যন্ত [[Abstinent]] ও নীতিবান—কোনো প্রলোভন তাকে টলাতে পারল না। সে শান্তভাবে বলল, 'আপনারা দূষণ বন্ধ করলেই কেবল গ্রামবাসী আপনাদের অতীতের দোষ থেকে [[Absolve]] করবে।'"
+      ],
+      3: [
+        "পরদিন ভোরে আরিয়ান নদীর পাড়ে গেলে কারখানার মালিক মিস্টার রশিদের দুই অনুচর এসে তাকে রূঢ়ভাবে [[Accost]] করল। কিছুক্ষণ পর গাড়ি থেকে নেমে এলেন রশিদ। আরিয়ানের উদ্বেগের কথা শুনে তিনি বললেন, 'তোমার ওই [[Abstract]] তাত্ত্বিক পরিবেশের গল্প এখানে চলবে না!' তার হাতে থাকা আইনি নথিগুলো ছিল সাধারণ মানুষের কাছে ভীষণ [[Abstruse]], আর কারখানার শ্রমিকদের কাজের পরিবেশ ছিল সত্যিই [[Abysmal]]।",
+        "রশিদ ভেবেছিলেন আরিয়ান ভয় পেয়ে তার শর্তে [[Accede]] করবে এবং নীরবে [[Accord]] জানাবে। কিন্তু আরিয়ান নদীর পানির ভয়াবহ দূষণের বিষয়টি সবার সামনে আরও জোরালোভাবে [[Accentuate]] করল। সে দাবি জানাল, পরিবেশ অধিদপ্তরের তদন্ত দলের কারখানার ভেতরে অবাধ [[Access]] থাকতে হবে।",
+        "আরিয়ানের এমন অদম্য সাহস দেখে উপস্থিত গ্রামবাসীরা তাকে উচ্ছ্বসিত [[Acclaim]] জানাল এবং মনে মনে তাকেই সোনাতলীর নায়কের [[Accolade]] দিল।"
+      ],
+      4: [
+        "তদন্তের জন্য প্রয়োজনীয় সমস্ত যন্ত্রপাতি ও [[Accouterments]] নিয়ে আরিয়ান আবার নদীর পাড়ে গেল। বাতাসে তখন ভেসে আসছে তীব্র [[Acrid]] ধোঁয়ার গন্ধ। বছরের পর বছর ধরে নদীর তলদেশে বিষাক্ত রাসায়নিক [[Accrue]] হয়ে পানিকে পুরোপুরি নষ্ট করে দিয়েছে।",
+        "মিস্টার রশিদ ছিলেন অত্যন্ত [[Acquisitive]] ও লোভী স্বভাবের। আরিয়ানের সাথে তার আলোচনা দ্রুতই এক [[Acrimonious]] ও [[Acerbic]] বিতর্কে রূপ নিল। রশিদ ভাবলেন চাপ দিলে আরিয়ান হয়তো চুপচাপ [[Acquiesce]] করবে, আর আদালত তাকে সব অভিযোগ থেকে [[Acquit]] করে দেবে।",
+        "কিন্তু আরিয়ান তার প্রযুক্তিগত [[Acumen]] ব্যবহার করে একটি পরিবেশ সুরক্ষা সংস্থার [[Acronym]] যুক্ত ল্যাব রিপোর্ট তুলে ধরল, যা রশিদের সব মিথ্যাচার মুহূর্তেই ভেঙে দিল।"
+      ],
+      5: [
+        "শুক্রবার বিকেলে বটতলায় জরুরি গ্রামসভা বসল। গ্রামের বিশুদ্ধ পানির সংকট তখন [[Acute]] আকার ধারণ করেছে। শুরুতেই মিস্টার রশিদ উঠে দাঁড়িয়ে গ্রামবাসীকে [[Address]] করলেন এবং কোনো প্রস্তুতি ছাড়াই মনগড়া যুক্তি দিয়ে [[Ad-lib]] করতে শুরু করলেন। তার সাথে আসা একদল [[Adherent]] তাকে ঘিরে ধরে সমর্থন জানাতে লাগল।",
+        "রশিদ নিজের মুনাফার ব্যাপারে ছিলেন ভীষণ [[Adamant]]। তিনি চেষ্টা করলেন সভাটি কোনো সিদ্ধান্ত ছাড়াই [[Adjourn]] করে দিতে। কিন্তু আরিয়ান তার যুক্তির [[Adjunct]] হিসেবে ল্যাবের অকাট্য প্রমাণ [[Adduce]] করল।",
+        "শেষে গ্রামের বয়োজ্যেষ্ঠ শিক্ষক মাস্টারমশাই একটি পুরনো [[Adage]] উদ্ধৃত করে গম্ভীর কণ্ঠে রশিদকে [[Admonish]] করলেন—'সত্য কখনো চাপা থাকে না, সোনাতলীর মানুষকে আর ধোঁকা দেবেন না!'"
+      ]
+    };
+
+    const PRELOADED_DETAILS = {
+      abase: {
+        pos: "Verb", bn: "অপমানিত করা, হেয় করা বা মর্যাদা ক্ষুণ্ন করা", en: "to humiliate; to lower in rank, office, prestige, or esteem",
+        syn: ["humiliate", "degrade", "demean", "belittle"], ant: ["elevate", "dignify", "honor", "exalt"],
+        ibaSyn: ["debase", "mortify", "disparage", "ignominy"], ibaAnt: ["aggrandize", "venerate", "laud", "extol"],
+        ibaNote: "Confusable Trap: Abase (মর্যাদা নামানো/humiliate) vs Abash (লজ্জিত করা/embarrass). Analogy: ABASE : DIGNITY :: VITIATE : PURITY.",
+        examples: [
+          { en: "A good manager never tries to abase junior analysts during a meeting.", bn: "একজন ভালো ব্যবস্থাপক কখনোই সভায় জুনিয়র বিশ্লেষকদের হেয় করার চেষ্টা করেন না।" },
+          { en: "He refused to abase himself by begging for an unfair favor.", bn: "অন্যায় সুবিধা ভিক্ষা করে তিনি নিজেকে ছোট করতে রাজি হননি।" },
+          { en: "The harsh public reprimand was meant to abase the whistleblower.", bn: "কঠোর প্রকাশ্য তিরস্কারটির উদ্দেশ্য ছিল তথ্যদাতাকে অপমানিত করা।" }
+        ],
+        trick: "A + base (একদম নিচে/ভিত্তিতে)। কাউকে মর্যাদার দিক থেকে একদম নিচে (base-এ) নামিয়ে আনাই Abase!"
+      },
+      abash: {
+        pos: "Verb", bn: "লজ্জিত বা অপ্রস্তুত করা", en: "to embarrass; to destroy the self-possession of",
+        syn: ["embarrass", "disconcert", "fluster", "shame"], ant: ["reassure", "embolden", "encourage"],
+        ibaSyn: ["mortify", "chagrin", "discomfit", "abase"], ibaAnt: ["bolster", "buoy", "heartening"],
+        ibaNote: "GRE/IBA Usage: Usually seen as past participle 'abashed' or 'unabashed' (নির্লজ্জ/অকুণ্ঠ). Analogy: ABASH : EMBARRASSMENT :: DAUNT : FEAR.",
+        examples: [
+          { en: "His sudden criticism did not abash the confident IBA candidate.", bn: "তার আকস্মিক সমালোচনা আত্মবিশ্বাসী আইবিএ প্রার্থীকে অপ্রস্তুত করতে পারেনি।" },
+          { en: "She felt slightly abashed when her phone rang in the quiet hall.", bn: "নীরব হলঘরে ফোন বেজে ওঠায় তিনি কিছুটা লজ্জিত বোধ করলেন।" },
+          { en: "He remained unabashed even after his calculation error was exposed.", bn: "হিসাবের ভুল ধরা পড়ার পরও তিনি একটুও অপ্রস্তুত হননি।" }
+        ],
+        trick: "শেষে আছে 'bash' (আঘাত)। সবার সামনে কথায় 'bash' করলে লজ্জা লাগে — Abash = লজ্জিত করা।"
+      },
+      abate: {
+        pos: "Verb", bn: "তীব্রতা, পরিমাণ বা প্রকোপ কমে যাওয়া", en: "to reduce; to become less intense or widespread",
+        syn: ["subside", "diminish", "lessen", "decrease"], ant: ["intensify", "escalate", "increase", "surge"],
+        ibaSyn: ["mitigate", "attenuate", "assuage", "ebb"], ibaAnt: ["exacerbate", "augment", "aggravate", "foment"],
+        ibaNote: "High-Frequency IBA/GMAT word! Often paired with 'inflation', 'storm', 'protest'. Analogy: ABATE : INTENSITY :: ABRIDGE : LENGTH.",
+        examples: [
+          { en: "Central bank measures helped abate inflationary pressure.", bn: "কেন্দ্রীয় ব্যাংকের পদক্ষেপ মূল্যস্ফীতির চাপ কমাতে সাহায্য করেছে।" },
+          { en: "We waited inside the terminal until the monsoon storm abated.", bn: "মৌসুমি ঝড় না কমা পর্যন্ত আমরা টার্মিনালের ভেতরে অপেক্ষা করলাম।" },
+          { en: "Public anger did not abate even after the official apology.", bn: "আনুষ্ঠানিক ক্ষমা চাওয়ার পরও জনরোষ কমেনি।" }
+        ],
+        trick: "'Rebate' যেমন দাম কমায়, 'Abate' তেমনি ঝড়, ব্যথা বা মুদ্রাস্ফীতির তীব্রতা কমায়।"
+      },
+      abdicate: {
+        pos: "Verb", bn: "ক্ষমতা, সিংহাসন বা দায়িত্ব ত্যাগ করা", en: "to step down from a position of power or responsibility",
+        syn: ["renounce", "resign", "relinquish", "step down"], ant: ["retain", "claim", "usurp", "seize"],
+        ibaSyn: ["abnegate", "forsake", "forgo", "cede"], ibaAnt: ["usurp", "arrogate", "commandeer"],
+        ibaNote: "Analogy: ABDICATE : THRONE :: RESIGN : OFFICE. Antonym trap in IBA: Usurp (জোর করে ক্ষমতা দখল করা).",
+        examples: [
+          { en: "The aging monarch decided to abdicate the throne in favor of his heir.", bn: "বৃদ্ধ সম্রাট উত্তরাধিকারীর হাতে সিংহাসন ছেড়ে দেওয়ার সিদ্ধান্ত নিলেন।" },
+          { en: "A true leader never abdicates responsibility during a financial crisis.", bn: "প্রকৃত নেতা আর্থিক সংকটের সময় কখনোই দায়িত্ব ত্যাগ করেন না।" },
+          { en: "The board accused the director of abdicating his oversight duties.", bn: "বোর্ড পরিচালকের বিরুদ্ধে তদারকির দায়িত্ব এড়িয়ে যাওয়ার অভিযোগ এনেছে।" }
+        ],
+        trick: "Ab (দূরে) + dic (ঘোষণা)। ঘোষণা দিয়ে ক্ষমতা ছেড়ে দূরে সরে যাওয়া = Abdicate।"
+      },
+      aberration: {
+        pos: "Noun", bn: "স্বাভাবিক নিয়ম থেকে বিচ্যুতি বা ব্যতিক্রম", en: "something not typical; a departure from what is normal or expected",
+        syn: ["deviation", "oddity", "irregularity", "quirk"], ant: ["normality", "standard", "regularity"],
+        ibaSyn: ["anomaly", "idiosyncrasy", "divergence", "eccentricity"], ibaAnt: ["paradigm", "archetype", "conformity"],
+        ibaNote: "Top GRE/IBA favorite! Synonym pair: ABERRATION = ANOMALY. Analogy: ABERRATION : NORM :: HERESY : ORTHODOXY.",
+        examples: [
+          { en: "The sudden dip in quarterly profit was dismissed as a temporary aberration.", bn: "ত্রৈমাসিক মুনাফায় হঠাৎ পতনকে সাময়িক ব্যতিক্রম হিসেবে দেখা হয়েছিল।" },
+          { en: "Her rude remark was an aberration; she is normally very courteous.", bn: "তার রূঢ় মন্তব্যটি ছিল ব্যতিক্রম; সে সাধারণত খুব বিনয়ী।" },
+          { en: "Economists flagged the data spike as a statistical aberration.", bn: "অর্থনীতিবিদরা তথ্যের হঠাৎ উল্লম্ফনকে পরিসংখ্যানগত বিচ্যুতি বলেছেন।" }
+        ],
+        trick: "Ab (দূরে) + err (ভুল/বিচ্যুত হওয়া)। স্বাভাবিক পথ থেকে সরে যাওয়াই Aberration।"
+      },
+      abet: {
+        pos: "Verb", bn: "অপরাধ বা অন্যায় কাজে প্ররোচনা দেওয়া বা সাহায্য করা", en: "to support or encourage someone, especially someone who has done something wrong",
+        syn: ["assist", "encourage", "aid", "incite"], ant: ["hinder", "deter", "thwart", "obstruct"],
+        ibaSyn: ["foment", "instigate", "connive", "bolster"], ibaAnt: ["stymie", "preclude", "impede", "forestall"],
+        ibaNote: "Legal/IBA phrase: 'Aid and abet' (অপরাধে সহায়তা করা). Always carries a negative/illegal connotation in exams.",
+        examples: [
+          { en: "Officials who abet money laundering face severe legal penalties.", bn: "যেসব কর্মকর্তা অর্থ পাচারে সহায়তা করে, তাদের কঠোর শাস্তির মুখে পড়তে হয়।" },
+          { en: "By ignoring the fraud, the auditor indirectly abetted the scheme.", bn: "জালিয়াতি এড়িয়ে যাওয়ায় নিরীক্ষক পরোক্ষভাবে ষড়যন্ত্রে মদদ দিয়েছেন।" },
+          { en: "He was charged with abetting the escape of the suspect.", bn: "সন্দেহভাজনকে পালাতে সাহায্য করার অভিযোগে তাকে অভিযুক্ত করা হয়েছিল।" }
+        ],
+        trick: "A + bet (বাজি)। খারাপ কাজে বাজি ধরে কাউকে উৎসাহ দেওয়া = Abet।"
+      },
+      abeyance: {
+        pos: "Noun", bn: "সাময়িক স্থগিতাবস্থা বা মুলতবি", en: "suspension; a state of temporary disuse or inactivity",
+        syn: ["suspension", "pause", "intermission", "deferral"], ant: ["continuation", "resumption", "operation"],
+        ibaSyn: ["hiatus", "moratorium", "dormancy", "stagnation"], ibaAnt: ["resurgence", "perpetuation", "continuity"],
+        ibaNote: "Idiom tested in GMAT/IBA: 'held in abeyance' (সাময়িকভাবে স্থগিত রাখা).",
+        examples: [
+          { en: "The merger talks were held in abeyance pending regulatory approval.", bn: "নিয়ন্ত্রক সংস্থার অনুমোদনের অপেক্ষায় একীভূতকরণ আলোচনা স্থগিত রাখা হয়েছে।" },
+          { en: "The old policy fell into abeyance after the new law passed.", bn: "নতুন আইন পাসের পর পুরনো নীতিমালাটি অকার্যকর হয়ে পড়ে।" },
+          { en: "Let us keep the expansion plan in abeyance until revenue stabilizes.", bn: "আয় স্থিতিশীল না হওয়া পর্যন্ত সম্প্রসারণ পরিকল্পনাটি স্থগিত রাখি।" }
+        ],
+        trick: "'A-bay-ance' — জাহাজ যেমন বন্দরে (bay) এসে সাময়িকভাবে থেমে থাকে, তেমনি কাজ থেমে থাকা = Abeyance।"
+      },
+      abhor: {
+        pos: "Verb", bn: "তীব্র ঘৃণা বা বিতৃষ্ণা বোধ করা", en: "to hate; to regard with disgust and hatred",
+        syn: ["detest", "loathe", "despise", "hate"], ant: ["adore", "cherish", "love", "admire"],
+        ibaSyn: ["execrate", "abominate", "disdain", "spurn"], ibaAnt: ["venerate", "revere", "extol", "esteem"],
+        ibaNote: "Stronger than dislike. Analogy: ABHOR : DISLIKE :: TERROR : APPREHENSION (Degree of intensity).",
+        examples: [
+          { en: "Ethical bankers abhor any form of insider trading.", bn: "নীতিবান ব্যাংকাররা যেকোনো ধরনের ইনসাইডার ট্রেডিংকে তীব্র ঘৃণা করেন।" },
+          { en: "She abhors cruelty toward animals and supports shelter homes.", bn: "তিনি প্রাণীদের প্রতি নিষ্ঠুরতা ঘৃণা করেন এবং আশ্রয়কেন্দ্রকে সমর্থন করেন।" },
+          { en: "Most citizens abhor corruption in public institutions.", bn: "অধিকাংশ নাগরিক সরকারি প্রতিষ্ঠানের দুর্নীতিকে ঘৃণা করে।" }
+        ],
+        trick: "শেষে আছে 'hor' — 'horror' (ভয়ঙ্কর) থেকে এসেছে। যা দেখে গা শিউরে ওঠে ও ঘৃণা লাগে, সেটাই Abhor!"
+      },
+      abject: {
+        pos: "Adj", bn: "অত্যন্ত শোচনীয়, হীন বা আশাহীন", en: "hopeless; of the most contemptible or miserable kind",
+        syn: ["wretched", "miserable", "pathetic", "hopeless"], ant: ["noble", "proud", "dignified", "exalted"],
+        ibaSyn: ["sordid", "ignominious", "destitute", "despondent"], ibaAnt: ["magnanimous", "sublime", "auspicious"],
+        ibaNote: "Common collocations: 'abject poverty', 'abject failure', 'abject apology'.",
+        examples: [
+          { en: "Microfinance programs aim to lift families out of abject poverty.", bn: "ক্ষুদ্রঋণ কর্মসূচির লক্ষ্য পরিবারগুলোকে চরম দারিদ্র্য থেকে বের করে আনা।" },
+          { en: "The poorly planned campaign ended in abject failure.", bn: "অপরিকল্পিত প্রচারণাটি শোচনীয় ব্যর্থতায় শেষ হলো।" },
+          { en: "He offered an abject apology after his deceit was uncovered.", bn: "প্রতারণা ফাঁস হওয়ার পর সে অত্যন্ত হীনভাবে ক্ষমা চাইল।" }
+        ],
+        trick: "Ab (নিচে) + ject (নিক্ষেপ)। একদম নিচে ছুড়ে ফেললে যে করুণ অবস্থা হয়, সেটাই Abject।"
+      },
+      abjure: {
+        pos: "Verb", bn: "শপথ করে ত্যাগ করা বা বিরত থাকা", en: "to refrain from; to solemnly renounce a belief, cause, or claim",
+        syn: ["renounce", "reject", "relinquish", "forsake"], ant: ["embrace", "espouse", "adopt", "uphold"],
+        ibaSyn: ["recant", "repudiate", "abnegate", "forbear"], ibaAnt: ["espouse", "avow", "affirm", "endorse"],
+        ibaNote: "Confusable Trap: Abjure (শপথ করে ত্যাগ করা) vs Adjure (কঠোরভাবে অনুরোধ/নির্দেশ করা) vs Perjure (মিথ্যা শপথ করা).",
+        examples: [
+          { en: "The witness agreed to abjure all ties with the illegal syndicate.", bn: "সাক্ষী অবৈধ সিন্ডিকেটের সাথে সমস্ত সম্পর্ক ছিন্ন করার শপথ নিলেন।" },
+          { en: "He chose to abjure violence and pursue peaceful reform.", bn: "তিনি সহিংসতা পরিহার করে শান্তিপূর্ণ সংস্কারের পথ বেছে নিলেন।" },
+          { en: "Candidates must abjure plagiarism in academic research.", bn: "শিক্ষার্থীদের একাডেমিক গবেষণায় চৌর্যবৃত্তি বর্জন করতে হবে।" }
+        ],
+        trick: "Ab (দূরে) + jure (শপথ/jury)। জুরির সামনে শপথ করে কোনো কিছু ত্যাগ করাই Abjure।"
+      },
+      abnegate: {
+        pos: "Verb", bn: "আত্মত্যাগ করা, অস্বীকার বা বর্জন করা", en: "to reject; to renounce or deny oneself a right or convenience",
+        syn: ["renounce", "reject", "forgo", "relinquish"], ant: ["accept", "indulge", "claim", "embrace"],
+        ibaSyn: ["repudiate", "abjure", "abdicate", "eschew"], ibaAnt: ["espouse", "covet", "usurp"],
+        ibaNote: "Noun form: 'abnegation' (আত্মসংযম/ত্যাগ) — closely linked to 'ascetic'.",
+        examples: [
+          { en: "The monk chose to abnegate all worldly luxuries.", bn: "সন্ন্যাসী সমস্ত পার্থিব বিলাসিতা বর্জন করার সিদ্ধান্ত নিলেন।" },
+          { en: "She abnegated her personal comfort to build the rural clinic.", bn: "গ্রামীণ ক্লিনিক গড়তে তিনি নিজের ব্যক্তিগত আরাম ত্যাগ করেছেন।" },
+          { en: "A disciplined scholar must abnegate distractions before exams.", bn: "পরীক্ষার আগে শৃঙ্খলাবদ্ধ শিক্ষার্থীর সব বিভ্রান্তি বর্জন করা উচিত।" }
+        ],
+        trick: "Ab (দূরে) + negate (না বলা)। নিজের ভোগ-বিলাসকে 'না' বলে বর্জন করাই Abnegate।"
+      },
+      abomination: {
+        pos: "Noun", bn: "তীব্র ঘৃণার বস্তু বা জঘন্য কাজ", en: "extreme hatred; something that causes disgust or loathing",
+        syn: ["atrocity", "horror", "outrage", "disgrace"], ant: ["delight", "blessing", "marvel", "treasure"],
+        ibaSyn: ["enormity", "turpitude", "depravity", "ignominy"], ibaAnt: ["apotheosis", "sublime", "felicity"],
+        ibaNote: "Related to #8 Abhor (verb). Often tested in Sentence Equivalence alongside 'enormity' or 'atrocity'.",
+        examples: [
+          { en: "Dumping untreated chemical waste into rivers is an environmental abomination.", bn: "অপরিশোধিত রাসায়নিক বর্জ্য নদীতে ফেলা একটি পরিবেশগত জঘন্য অপরাধ।" },
+          { en: "The critics called the gaudy concrete tower an architectural abomination.", bn: "সমালোচকরা কদর্য কংক্রিট টাওয়ারটিকে স্থাপত্যের কলঙ্ক বলেছেন।" },
+          { en: "Human trafficking is universally condemned as an abomination.", bn: "মানব পাচার বিশ্বব্যাপী একটি জঘন্য অপরাধ হিসেবে নিন্দিত।" }
+        ],
+        trick: "Abominable Snowman (ভয়ংকর তুষারমানব)-এর মতোই যা চরম ঘৃণ্য ও ভয়ংকর, সেটাই Abomination।"
+      },
+      aboriginal: {
+        pos: "Adj", bn: "আদিবাসী, আদি বা দেশীয়", en: "native; inhabiting or existing in a land from the earliest times",
+        syn: ["native", "original", "local", "primitive"], ant: ["foreign", "immigrant", "imported", "alien"],
+        ibaSyn: ["indigenous", "endemic", "autochthonous"], ibaAnt: ["extraneous", "expatriate", "exotic"],
+        ibaNote: "Key GRE/IBA Synonym Trio: ABORIGINAL = INDIGENOUS = ENDEMIC.",
+        examples: [
+          { en: "Anthropologists studied the aboriginal art of the hill tracts.", bn: "নৃবিজ্ঞানীরা পার্বত্য অঞ্চলের আদিবাসী শিল্পকলা নিয়ে গবেষণা করেছেন।" },
+          { en: "The museum preserves tools used by aboriginal communities.", bn: "জাদুঘরটি আদিবাসী জনগোষ্ঠীর ব্যবহৃত হাতিয়ার সংরক্ষণ করে।" },
+          { en: "Aboriginal flora must be protected from invasive species.", bn: "দেশীয় উদ্ভিদকুলকে আগ্রাসী প্রজাতি থেকে রক্ষা করতে হবে।" }
+        ],
+        trick: "Ab (থেকে) + origin (শুরু/উৎপত্তি)। একদম শুরু থেকে যারা সেখানে আছে, তারাই Aboriginal।"
+      },
+      abortive: {
+        pos: "Adj", bn: "ব্যর্থ, নিষ্ফল বা অসম্পূর্ণ", en: "unsuccessful; failing to produce the intended result",
+        syn: ["unsuccessful", "failed", "fruitless", "vain"], ant: ["successful", "fruitful", "productive"],
+        ibaSyn: ["futile", "ineffectual", "bootless", "miscarried"], ibaAnt: ["efficacious", "fecund", "viable"],
+        ibaNote: "High-frequency IBA antonym: 'viable' / 'efficacious'.",
+        examples: [
+          { en: "Their abortive attempt to launch the app without testing cost millions.", bn: "পরীক্ষা ছাড়াই অ্যাপ চালুর তাদের ব্যর্থ চেষ্টায় কোটি টাকা ক্ষতি হলো।" },
+          { en: "After two abortive negotiations, both firms hired a mediator.", bn: "দুটি নিষ্ফল আলোচনার পর উভয় প্রতিষ্ঠান একজন মধ্যস্থতাকারী নিয়োগ দিল।" },
+          { en: "Heavy snow forced an abortive end to the mountain expedition.", bn: "ভারী তুষারপাতে পর্বত অভিযানটি ব্যর্থ হয়ে শেষ হলো।" }
+        ],
+        trick: "'Abort the mission!' — মিশন সফল না হয়ে মাঝপথে বাতিল হওয়া। তাই Abortive = ব্যর্থ।"
+      },
+      abound: {
+        pos: "Verb", bn: "প্রচুর পরিমাণে থাকা বা ভরপুর হওয়া", en: "to be very numerous; to exist in large numbers or amounts",
+        syn: ["teem", "flourish", "overflow", "thrive"], ant: ["lack", "dwindle", "scarce"],
+        ibaSyn: ["proliferate", "burgeon", "replete", "copious"], ibaAnt: ["dearth", "paucity", "waning"],
+        ibaNote: "Preposition rule (IBA Grammar): 'abound in' or 'abound with' (e.g., Rivers abound with fish).",
+        examples: [
+          { en: "Rumors abound before the annual central bank monetary policy.", bn: "কেন্দ্রীয় ব্যাংকের বার্ষিক মুদ্রানীতির আগে নানা গুজব ছড়িয়ে পড়ে।" },
+          { en: "Opportunities abound for graduates with strong analytical skills.", bn: "ভালো বিশ্লেষণী দক্ষতাসম্পন্ন স্নাতকদের জন্য প্রচুর সুযোগ রয়েছে।" },
+          { en: "The Sundarbans abound with diverse wildlife and mangroves.", bn: "সুন্দরবন বৈচিত্র্যময় বন্যপ্রাণী ও ম্যানগ্রোভে ভরপুর।" }
+        ],
+        trick: "'Abound' = Abundant (প্রচুর)-এর Verb রূপ। প্রচুর পরিমাণে থাকাই Abound।"
+      },
+      abridge: {
+        pos: "Verb", bn: "সংক্ষিপ্ত করা, কমানো বা খর্ব করা", en: "to shorten; to condense a text without losing its sense",
+        syn: ["shorten", "condense", "summarize", "trim"], ant: ["expand", "lengthen", "extend", "elaborate"],
+        ibaSyn: ["curtail", "truncate", "précis", "abbreviate"], ibaAnt: ["protract", "augment", "distend", "amplify"],
+        ibaNote: "Analogy: ABRIDGE : BOOK :: CURTAIL : SPEECH. Antonym pair: ABRIDGE vs PROTRACT.",
+        examples: [
+          { en: "The editor had to abridge the 500-page report into an executive summary.", bn: "সম্পাদককে ৫০০ পৃষ্ঠার প্রতিবেদনটি সংক্ষিপ্ত করে সারসংক্ষেপ করতে হয়েছিল।" },
+          { en: "No regulation should abridge fundamental press freedoms.", bn: "কোনো আইনেরই সংবাদপত্রের মৌলিক স্বাধীনতা খর্ব করা উচিত নয়।" },
+          { en: "Students often read an abridged version of classic novels.", bn: "শিক্ষার্থীরা প্রায়ই ধ্রুপদী উপন্যাসের সংক্ষিপ্ত সংস্করণ পড়ে।" }
+        ],
+        trick: "A + bridge (সেতু)। সেতু যেমন দূরত্ব কমিয়ে সংক্ষিপ্ত করে, Abridge-ও তেমনি সংক্ষিপ্ত করে।"
+      },
+      abrogate: {
+        pos: "Verb", bn: "আনুষ্ঠানিকভাবে বাতিল বা রদ করা", en: "to nullify; to repeal or do away with a law, right, or formal agreement",
+        syn: ["repeal", "cancel", "abolish", "revoke"], ant: ["enact", "ratify", "establish", "uphold"],
+        ibaSyn: ["rescind", "annul", "repudiate", "invalidate"], ibaAnt: ["promulgate", "institute", "sanction", "stipulate"],
+        ibaNote: "Top IBA/GRE Legal Verb! Analogy: ABROGATE : TREATY :: RESCIND : CONTRACT.",
+        examples: [
+          { en: "Parliament voted to abrogate the outdated colonial statute.", bn: "সংসদ পুরনো ঔপনিবেশিক আইনটি বাতিল করার পক্ষে ভোট দিয়েছে।" },
+          { en: "Neither party can unilaterally abrogate a signed covenant.", bn: "কোনো পক্ষই একতরফাভাবে স্বাক্ষরিত চুক্তি বাতিল করতে পারে না।" },
+          { en: "The court moved to abrogate the discriminatory clause.", bn: "আদালত বৈষম্যমূলক ধারাটি রদ করার পদক্ষেপ নিলেন।" }
+        ],
+        trick: "Ab (দূরে) + rogate (আইন/প্রস্তাব)। আইনকে দূরে সরিয়ে বাতিল করাই Abrogate।"
+      },
+      absolute: {
+        pos: "Adj", bn: "পরিপূর্ণ, চরম, নিখুঁত বা শর্তহীন", en: "total; complete and not qualified or diminished in any way",
+        syn: ["complete", "total", "unconditional", "pure"], ant: ["partial", "limited", "conditional", "relative"],
+        ibaSyn: ["categorical", "unmitigated", "autocratic", "unqualified"], ibaAnt: ["provisional", "contingent", "tentative"],
+        ibaNote: "IBA Context: 'Absolute power' (নিরঙ্কুশ ক্ষমতা) vs 'Provisional/Contingent' (শর্তসাপেক্ষ).",
+        examples: [
+          { en: "Auditors require absolute accuracy when verifying bank ledgers.", bn: "ব্যাংকের খাতা যাচাইয়ের সময় নিরীক্ষকদের শতভাগ নির্ভুলতা প্রয়োজন।" },
+          { en: "Absolute silence fell over the auditorium before the keynote.", bn: "মূল বক্তব্য শুরুর আগে মিলনায়তনে নিখুঁত নীরবতা নেমে এল।" },
+          { en: "She had absolute confidence in her team's preparation.", bn: "দলের প্রস্তুতির ওপর তার পরিপূর্ণ আস্থা ছিল।" }
+        ],
+        trick: "আমরা বলি 'Absolutely!' অর্থাৎ ১০০% বা পরিপূর্ণভাবে। সেখান থেকেই Absolute।"
+      },
+      absolve: {
+        pos: "Verb", bn: "দোষ, পাপ বা দায় থেকে মুক্তি দেওয়া", en: "to free from blame; to set free from guilt or obligation",
+        syn: ["forgive", "pardon", "acquit", "clear"], ant: ["blame", "condemn", "convict", "incriminate"],
+        ibaSyn: ["exonerate", "vindicate", "exculpate", "remit"], ibaAnt: ["indict", "censure", "culpable", "impugn"],
+        ibaNote: "GRE/IBA Synonym Cluster: ABSOLVE = EXONERATE = VINDICATE = ACQUIT.",
+        examples: [
+          { en: "New forensic evidence helped absolve the officer of all charges.", bn: "নতুন ফরেনসিক প্রমাণ কর্মকর্তাকে সমস্ত অভিযোগ থেকে মুক্তি দিতে সাহায্য করল।" },
+          { en: "Claiming ignorance does not absolve a firm of tax compliance.", bn: "অজ্ঞতার দাবি কোনো প্রতিষ্ঠানকে কর প্রদানের দায় থেকে মুক্তি দেয় না।" },
+          { en: "The inquiry absolved the engineers of negligence.", bn: "তদন্ত কমিটি প্রকৌশলীদের অবহেলার দায় থেকে মুক্ত ঘোষণা করেছে।" }
+        ],
+        trick: "Ab (থেকে) + solve (সমাধান)। দোষের জট সমাধান করে মুক্তি দেওয়াই Absolve।"
+      },
+      abstinent: {
+        pos: "Adj", bn: "আত্মসংযমী, মিতাচারী", en: "voluntarily not doing something; restraining oneself from indulgence",
+        syn: ["restrained", "temperate", "sober", "moderate"], ant: ["indulgent", "excessive", "gluttonous"],
+        ibaSyn: ["abstemious", "ascetic", "austere", "frugal"], ibaAnt: ["hedonistic", "profligate", "debauched", "decadent"],
+        ibaNote: "Related GRE words: 'Abstemious' (খাদ্য-পানীয়তে সংযমী), 'Ascetic' (কঠোর সন্ন্যাসীসুলভ সংযমী).",
+        examples: [
+          { en: "He led an abstinent lifestyle, avoiding all extravagance.", bn: "তিনি সমস্ত বিলাসিতা এড়িয়ে আত্মসংযমী জীবন যাপন করতেন।" },
+          { en: "Being abstinent from processed sugar improved her stamina.", bn: "প্রক্রিয়াজাত চিনি থেকে বিরত থাকায় তার কর্মশক্তি বেড়েছে।" },
+          { en: "The athlete remained strictly abstinent before the championship.", bn: "চ্যাম্পিয়নশিপের আগে ক্রীড়াবিদটি কঠোর সংযম মেনে চলেছিলেন।" }
+        ],
+        trick: "'Abstain' (বিরত থাকা) থেকে Abstinent। যে লোভ থেকে বিরত থাকে, সেই আত্মসংযমী।"
+      },
+      abstract: {
+        pos: "Adj", bn: "বিমূর্ত, কেবল তত্ত্বগত বা কল্পনায় বিদ্যমান", en: "theoretical; existing in thought or as an idea but not having physical existence",
+        syn: ["theoretical", "conceptual", "intangible"], ant: ["concrete", "tangible", "practical", "real"],
+        ibaSyn: ["abstruse", "hypothetical", "metaphysical"], ibaAnt: ["palpable", "empirical", "pragmatic", "substantive"],
+        ibaNote: "IBA Antonym favorite: ABSTRACT vs TANGIBLE / CONCRETE / PALPABLE.",
+        examples: [
+          { en: "Economic theories can feel abstract until applied to real markets.", bn: "বাস্তব বাজারে প্রয়োগ না করা পর্যন্ত অর্থনৈতিক তত্ত্বগুলো বিমূর্ত মনে হয়।" },
+          { en: "Justice and liberty are abstract ideals worth defending.", bn: "ন্যায়বিচার ও স্বাধীনতা হলো রক্ষার যোগ্য বিমূর্ত আদর্শ।" },
+          { en: "The gallery showcased vibrant abstract canvases.", bn: "গ্যালারিতে প্রাণবন্ত বিমূর্ত চিত্রকর্ম প্রদর্শিত হয়েছিল।" }
+        ],
+        trick: "Abstract Art (বিমূর্ত শিল্প) — যা বাস্তব বস্তু নয়, কেবল মনের ভাবনার প্রকাশ।"
+      },
+      abstruse: {
+        pos: "Adj", bn: "দুর্বোধ্য, গভীর বা বোঝা কঠিন", en: "difficult to understand; obscure",
+        syn: ["obscure", "complex", "cryptic", "puzzling"], ant: ["clear", "obvious", "simple", "plain"],
+        ibaSyn: ["arcane", "esoteric", "recondite", "opaque"], ibaAnt: ["lucid", "perspicuous", "explicit", "patent"],
+        ibaNote: "Mega GRE/IBA Cluster: ABSTRUSE = ARCANE = ESOTERIC = RECONDITE. Antonym: LUCID.",
+        examples: [
+          { en: "Derivatives pricing models often seem abstruse to new recruits.", bn: "নতুন কর্মীদের কাছে ডেরিভেটিভস প্রাইসিং মডেলগুলো বেশ দুর্বোধ্য মনে হয়।" },
+          { en: "The professor broke down the abstruse philosophy into simple steps.", bn: "অধ্যাপক দুর্বোধ্য দর্শনটি সহজ ধাপে ব্যাখ্যা করলেন।" },
+          { en: "Avoid abstruse jargon when writing a client memo.", bn: "ক্লায়েন্ট মেমো লেখার সময় দুর্বোধ্য পরিভাষা এড়িয়ে চলুন।" }
+        ],
+        trick: "'Abs-truse' -> সত্য (true) যেন আড়ালে লুকানো, সহজে বোঝা যায় না!"
+      },
+      abysmal: {
+        pos: "Adj", bn: "অত্যন্ত শোচনীয়, জঘন্য বা অতল", en: "extremely hopeless; bottomless; appalling",
+        syn: ["terrible", "dreadful", "appalling", "awful"], ant: ["excellent", "superb", "outstanding"],
+        ibaSyn: ["egregious", "abject", "execrable", "atrocious"], ibaAnt: ["impeccable", "preeminent", "sublime"],
+        ibaNote: "Often paired with 'performance', 'conditions', or 'ignorance' in RC passages.",
+        examples: [
+          { en: "Customer service ratings fell to an abysmal level last quarter.", bn: "গত প্রান্তিকে গ্রাহক সেবার মান অত্যন্ত শোচনীয় পর্যায়ে নেমে গেছে।" },
+          { en: "Working conditions in the unregulated factory were abysmal.", bn: "অনিয়ন্ত্রিত কারখানায় কাজের পরিবেশ ছিল সত্যিই জঘন্য।" },
+          { en: "His abysmal preparation showed immediately in the mock test.", bn: "মক টেস্টেই তার শোচনীয় প্রস্তুতি ধরা পড়ে গেল।" }
+        ],
+        trick: "মূল শব্দ 'Abyss' (অতল গহ্বর)। মান পড়ে অতল গহ্বরে চলে গেলে তাকে বলে Abysmal!"
+      },
+      accede: {
+        pos: "Verb", bn: "সম্মত হওয়া, মেনে নেওয়া বা পদে আসীন হওয়া", en: "to give in; to assent or agree to a demand, request, or treaty",
+        syn: ["agree", "consent", "comply", "yield"], ant: ["refuse", "reject", "oppose", "resist"],
+        ibaSyn: ["acquiesce", "concur", "capitulate", "succumb"], ibaAnt: ["repudiate", "demur", "remonstrate"],
+        ibaNote: "Confusable Trap: Accede (সম্মত হওয়া) vs Exceed (ছাড়িয়ে যাওয়া). Always followed by 'to' (accede to a request).",
+        examples: [
+          { en: "Management finally decided to accede to the union's wage demands.", bn: "ব্যবস্থাপনা কর্তৃপক্ষ অবশেষে শ্রমিক ইউনিয়নের বেতন দাবি মেনে নিল।" },
+          { en: "The country chose to accede to the international climate accord.", bn: "দেশটি আন্তর্জাতিক জলবায়ু চুক্তিতে সম্মত হওয়ার সিদ্ধান্ত নিল।" },
+          { en: "She refused to accede to an unethical shortcut.", bn: "তিনি অনৈতিক শর্টকাট মেনে নিতে অস্বীকার করলেন।" }
+        ],
+        trick: "Ac + cede (ছেড়ে দেওয়া/মানা)। অন্যের দাবি মেনে নেওয়াই Accede।"
+      },
+      accentuate: {
+        pos: "Verb", bn: "জোর দেওয়া, স্পষ্ট করা বা ফুটিয়ে তোলা", en: "to emphasize; to make more noticeable or prominent",
+        syn: ["emphasize", "highlight", "stress", "underline"], ant: ["minimize", "downplay", "obscure"],
+        ibaSyn: ["underscore", "foreground", "heighten", "exacerbate"], ibaAnt: ["attenuate", "mitigate", "efface"],
+        ibaNote: "Common in GMAT Sentence Correction & RC: 'accentuate the disparity' (বৈষম্য স্পষ্ট করা).",
+        examples: [
+          { en: "The clean chart helped accentuate the bank's steady deposit growth.", bn: "পরিষ্কার চার্টটি ব্যাংকের আমানতের স্থিতিশীল প্রবৃদ্ধি ফুটিয়ে তুলেছে।" },
+          { en: "Dark curtains only accentuated the gloom of the small office.", bn: "গাঢ় পর্দাগুলো ছোট অফিসের বিষণ্ণতা আরও বাড়িয়ে দিয়েছে।" },
+          { en: "Good presenters accentuate key takeaways with brief pauses.", bn: "ভালো উপস্থাপকরা ছোট বিরতির মাধ্যমে মূল পয়েন্টগুলোতে জোর দেন।" }
+        ],
+        trick: "'Accent' (স্বরাঘাত/জোর) দেওয়া থেকেই Accentuate = জোর দিয়ে ফুটিয়ে তোলা।"
+      },
+      access: {
+        pos: "Noun", bn: "প্রবেশাধিকার, নাগাল বা ব্যবহারের সুযোগ", en: "the right or ability to approach, enter or use",
+        syn: ["entry", "admission", "approach", "reach"], ant: ["denial", "exclusion", "barrier"],
+        ibaSyn: ["ingress", "entree", "prerogative", "avenue"], ibaAnt: ["proscription", "stricture", "embargo"],
+        ibaNote: "Grammar Trap (IBA): 'Access' as a noun takes 'to' (access to credit), NOT 'access of'.",
+        examples: [
+          { en: "Digital banking expanded access to credit in rural Bangladesh.", bn: "ডিজিটাল ব্যাংকিং গ্রামীণ বাংলাদেশে ঋণের নাগাল বাড়িয়েছে।" },
+          { en: "Only authorized analysts have access to the encrypted database.", bn: "কেবল অনুমোদিত বিশ্লেষকদের এনক্রিপ্টেড ডেটাবেসে প্রবেশাধিকার রয়েছে।" },
+          { en: "The new bridge improved access to regional markets.", bn: "নতুন সেতুটি আঞ্চলিক বাজারে যাতায়াত সহজ করেছে।" }
+        ],
+        trick: "'Access Denied' — কম্পিউটারে এই বার্তা মানেই প্রবেশাধিকার নেই।"
+      },
+      acclaim: {
+        pos: "Verb", bn: "প্রকাশ্যে ও উচ্ছ্বসিতভাবে প্রশংসা করা", en: "to praise publicly and enthusiastically",
+        syn: ["praise", "applaud", "cheer", "celebrate"], ant: ["criticize", "condemn", "boo", "denounce"],
+        ibaSyn: ["extol", "laud", "exalt", "approbation"], ibaAnt: ["castigate", "censure", "vilify", "disparage"],
+        ibaNote: "Also used as a Noun ('critical acclaim'). Synonym cluster: ACCLAIM = LAUD = EXTOL.",
+        examples: [
+          { en: "Critics widely acclaim the documentary for its balanced reporting.", bn: "সমালোচকরা ভারসাম্যপূর্ণ প্রতিবেদনের জন্য প্রামাণ্যচিত্রটির ভূয়সী প্রশংসা করেন।" },
+          { en: "The young fintech founder earned international acclaim.", bn: "তরুণ ফিনটেক উদ্যোক্তা আন্তর্জাতিক প্রশংসা অর্জন করেছেন।" },
+          { en: "Investors acclaimed the bank's transparent governance reforms.", bn: "বিনিয়োগকারীরা ব্যাংকের স্বচ্ছ সুশাসন সংস্কারের প্রশংসা করেছেন।" }
+        ],
+        trick: "Ac + claim (দাবি/জয়ধ্বনি)। সবার সামনে জয়ধ্বনি দিয়ে প্রশংসা করাই Acclaim।"
+      },
+      accolade: {
+        pos: "Noun", bn: "সম্মাননা, স্বীকৃতি বা প্রশংসার প্রতীক", en: "an honor; an award or privilege granted as a special mark of merit",
+        syn: ["award", "honor", "tribute", "distinction"], ant: ["criticism", "censure", "blame", "disgrace"],
+        ibaSyn: ["encomium", "kudos", "approbation", "laurel"], ibaAnt: ["opprobrium", "ignominy", "rebuke", "invective"],
+        ibaNote: "Analogy: ACCOLADE : PRAISE :: REBUKE : CRITICISM.",
+        examples: [
+          { en: "The research team received the highest accolade in sustainable finance.", bn: "গবেষণা দলটি টেকসই অর্থায়নে সর্বোচ্চ সম্মাননা লাভ করেছে।" },
+          { en: "Her debut novel won prestigious literary accolades.", bn: "তার প্রথম উপন্যাসটি মর্যাদাপূর্ণ সাহিত্য পুরস্কার জিতেছে।" },
+          { en: "Earning clients' trust was his greatest accolade.", bn: "গ্রাহকদের বিশ্বাস অর্জনই ছিল তার সবচেয়ে বড় স্বীকৃতি।" }
+        ],
+        trick: "'Col' (collar/গলা)। বীরদের গলায় মেডেল পরিয়ে সম্মাননা দেওয়া হতো — সেটাই Accolade।"
+      },
+      accord: {
+        pos: "Verb", bn: "সম্মত হওয়া, সংগতিপূর্ণ হওয়া বা চুক্তি", en: "to agree; to be harmonious or consistent with",
+        syn: ["agree", "harmonize", "match", "grant"], ant: ["clash", "conflict", "disagree", "differ"],
+        ibaSyn: ["concord", "consensus", "consonant", "covenant"], ibaAnt: ["discord", "strife", "incongruous", "contentious"],
+        ibaNote: "Idiom: 'of one's own accord' (স্বেচ্ছায়/voluntarily). Noun: 'Peace Accord' (শান্তি চুক্তি).",
+        examples: [
+          { en: "The audit findings do not accord with the branch's initial report.", bn: "নিরীক্ষার ফলাফল শাখার প্রাথমিক প্রতিবেদনের সাথে সংগতিপূর্ণ নয়।" },
+          { en: "Both nations signed a historic trade accord in Dhaka.", bn: "উভয় দেশ ঢাকায় একটি ঐতিহাসিক বাণিজ্য চুক্তিতে স্বাক্ষর করেছে।" },
+          { en: "He resigned of his own accord to pursue an MBA.", bn: "এমবিএ করার জন্য তিনি স্বেচ্ছায় পদত্যাগ করেছেন।" }
+        ],
+        trick: "Ac + cord (হৃদয়/সুর)। দুই পক্ষের হৃদয় ও সুর মিলে যাওয়াই Accord।"
+      },
+      accost: {
+        pos: "Verb", bn: "আক্রমণাত্মক বা জোরপূর্বক এগিয়ে এসে কথা বলা", en: "to approach and speak to someone, often boldly or aggressively",
+        syn: ["confront", "approach", "waylay", "hail"], ant: ["avoid", "ignore", "evade", "shun"],
+        ibaSyn: ["importune", "buttonhole", "beleaguer"], ibaAnt: ["eschew", "elude", "circumvent"],
+        ibaNote: "Usually implies an unexpected, bold, or unwelcome confrontation.",
+        examples: [
+          { en: "Reporters accosted the CEO outside the courthouse.", bn: "সাংবাদিকরা আদালতের বাইরে সিইও-কে ঘিরে ধরে প্রশ্ন করতে লাগলেন।" },
+          { en: "A frustrated customer accosted the branch manager at the gate.", bn: "এক ক্ষুব্ধ গ্রাহক গেটেই শাখা ব্যবস্থাপকের পথ আগলে কথা বললেন।" },
+          { en: "Security stepped in when a stranger tried to accost the speaker.", bn: "এক আগন্তুক বক্তার দিকে তেড়ে গেলে নিরাপত্তারক্ষীরা এগিয়ে এলেন।" }
+        ],
+        trick: "Ac + cost। রাস্তায় কেউ জোর করে এসে বলল 'এটার cost দাও!' — আক্রমণাত্মকভাবে এগিয়ে আসাই Accost।"
+      },
+      accouterments: {
+        pos: "Noun", bn: "ব্যক্তিগত সাজসরঞ্জাম, আনুষঙ্গিক উপকরণ বা পোশাক", en: "personal clothing, accessories or equipment",
+        syn: ["equipment", "gear", "paraphernalia", "apparel"], ant: ["bareness", "simplicity"],
+        ibaSyn: ["trappings", "regalia", "appurtenances", "accoutrements"], ibaAnt: ["austerity", "minimalism"],
+        ibaNote: "Always used in plural in IBA/GRE contexts (e.g., 'the accouterments of wealth').",
+        examples: [
+          { en: "The trekker packed all necessary camping accouterments.", bn: "পর্বতারোহী ক্যাম্পিংয়ের প্রয়োজনীয় সব সরঞ্জাম গুছিয়ে নিল।" },
+          { en: "Despite his wealth, he avoided the flashy accouterments of luxury.", bn: "সম্পদ থাকা সত্ত্বেও তিনি বিলাসিতার জাঁকজমকপূর্ণ সাজসরঞ্জাম এড়িয়ে চলতেন।" },
+          { en: "The laboratory had all the modern accouterments for water testing.", bn: "গবেষণাগারটিতে পানি পরীক্ষার আধুনিক সব উপকরণ ছিল।" }
+        ],
+        trick: "ফরাসি 'couture' (ফ্যাশন/পোশাক) থেকে এসেছে — সাজপোশাক ও আনুষঙ্গিক সরঞ্জাম = Accouterments।"
+      },
+      accrue: {
+        pos: "Verb", bn: "সময়ের সাথে জমা হওয়া বা বৃদ্ধি পাওয়া (বিশেষত সুদ বা সুবিধা)", en: "to accumulate over time",
+        syn: ["accumulate", "gather", "collect", "grow"], ant: ["dissipate", "diminish", "deplete", "shrink"],
+        ibaSyn: ["amass", "augment", "burgeon", "proliferate"], ibaAnt: ["squander", "attrition", "erode", "abate"],
+        ibaNote: "Essential Banking/IBA Finance term! 'Accrued interest' (সঞ্চিত সুদ), 'Accrual accounting'.",
+        examples: [
+          { en: "Interest will accrue on the fixed deposit every quarter.", bn: "স্থায়ী আমানতের ওপর প্রতি প্রান্তিকে সুদ জমা হতে থাকবে।" },
+          { en: "Long-term benefits accrue to firms that invest in employee training.", bn: "কর্মী প্রশিক্ষণে বিনিয়োগকারী প্রতিষ্ঠানগুলো দীর্ঘমেয়াদে সুফল পায়।" },
+          { en: "Unused annual leave can accrue up to thirty days.", bn: "অব্যবহৃত বার্ষিক ছুটি সর্বোচ্চ ত্রিশ দিন পর্যন্ত জমা থাকতে পারে।" }
+        ],
+        trick: "Ac + crue (crew/দল বাড়া)। সময়ের সাথে সুদ বা টাকা জমে বড় হওয়াই Accrue।"
+      },
+      acerbic: {
+        pos: "Adj", bn: "টক, কটু বা তীব্র ব্যঙ্গাত্মক", en: "bitter; sour; severe, especially in speech or mood",
+        syn: ["sharp", "biting", "tart", "harsh"], ant: ["sweet", "mild", "gentle", "kind"],
+        ibaSyn: ["caustic", "vitriolic", "sardonic", "mordant", "acrimonious"], ibaAnt: ["saccharine", "mellifluous", "amiable", "benign"],
+        ibaNote: "GRE/IBA Synonym Cluster: ACERBIC = CAUSTIC = VITRIOLIC = SARDONIC.",
+        examples: [
+          { en: "The columnist was famous for his acerbic critique of fiscal policy.", bn: "কলামিস্টটি রাজস্ব নীতির তীব্র ব্যঙ্গাত্মক সমালোচনার জন্য পরিচিত ছিলেন।" },
+          { en: "Her acerbic remark brought the heated meeting to an abrupt halt.", bn: "তার কটু মন্তব্য উত্তপ্ত সভাটিকে হঠাৎ থামিয়ে দিল।" },
+          { en: "Unripe tamarind has a strongly acerbic flavor.", bn: "কাঁচা তেঁতুলের স্বাদ বেশ টক ও কটু।" }
+        ],
+        trick: "'Acerbic' শুনতে 'acidic' (অ্যাসিডের মতো টক/জ্বালাময়)-এর মতো।"
+      },
+      acquiesce: {
+        pos: "Verb", bn: "প্রতিবাদ না করে নীরবে মেনে নেওয়া", en: "to comply passively; to accept reluctantly without protest",
+        syn: ["comply", "consent", "submit", "yield"], ant: ["resist", "refuse", "protest", "oppose"],
+        ibaSyn: ["accede", "capitulate", "succumb", "defer"], ibaAnt: ["remonstrate", "recalcitrant", "intransigent", "flout"],
+        ibaNote: "Preposition: 'acquiesce in' or 'acquiesce to'. Antonym trap: 'Recalcitrant' / 'Intransigent'.",
+        examples: [
+          { en: "Minority shareholders reluctantly acquiesced in the buyout.", bn: "সংখ্যালঘু শেয়ারহোল্ডাররা অনিচ্ছাসত্ত্বেও অধিগ্রহণে নীরবে সম্মতি দিল।" },
+          { en: "She refused to acquiesce to an unfair deadline.", bn: "তিনি অন্যায় সময়সীমা নীরবে মেনে নিতে অস্বীকার করলেন।" },
+          { en: "Silence should not be mistaken for acquiescing to wrongdoing.", bn: "নীরবতাকে অন্যায়ের প্রতি সম্মতি হিসেবে ভুল করা উচিত নয়।" }
+        ],
+        trick: "ভেতরে আছে 'quies' (quiet/শান্ত)। তর্ক না করে শান্তভাবে মেনে নেওয়াই Acquiesce।"
+      },
+      acquisitive: {
+        pos: "Adj", bn: "অর্থলোভী, সঞ্চয়লিপ্সু বা দখলকামী", en: "greedy; excessively interested in acquiring money or material things",
+        syn: ["greedy", "materialistic", "grasping", "covetous"], ant: ["generous", "charitable", "selfless"],
+        ibaSyn: ["avaricious", "rapacious", "mercenary", "cupidity"], ibaAnt: ["altruistic", "munificent", "philanthropic", "magnanimous"],
+        ibaNote: "GRE/IBA Synonym Trio: ACQUISITIVE = AVARICIOUS = RAPACIOUS.",
+        examples: [
+          { en: "Critics warned that an overly acquisitive culture erodes ethics.", bn: "সমালোচকরা সতর্ক করেছেন যে অতিরিক্ত ভোগবাদী ও লোভী সংস্কৃতি নৈতিকতা নষ্ট করে।" },
+          { en: "The acquisitive conglomerate bought three rival startups in a year.", bn: "দখলকামী গোষ্ঠীটি এক বছরেই তিনটি প্রতিদ্বন্দ্বী স্টার্টআপ কিনে নিল।" },
+          { en: "Unlike his acquisitive peers, he valued impact over wealth.", bn: "তার লোভী সহকর্মীদের চেয়ে ভিন্নভাবে সে সম্পদের চেয়ে অবদানকে গুরুত্ব দিত।" }
+        ],
+        trick: "'Acquire' (অর্জন/দখল করা) থেকে Acquisitive — সব কিছু দখল করার লোভ!"
+      },
+      acquit: {
+        pos: "Verb", bn: "অভিযোগ থেকে খালাস বা নির্দোষ ঘোষণা করা", en: "to find not guilty; to free from a criminal charge",
+        syn: ["clear", "release", "pardon", "free"], ant: ["convict", "condemn", "sentence", "indict"],
+        ibaSyn: ["exonerate", "absolve", "vindicate", "exculpate"], ibaAnt: ["incriminate", "culpable", "implicate"],
+        ibaNote: "Secondary IBA meaning: 'acquit oneself well' = ভালো আচরণ বা পারফরম্যান্স করা!",
+        examples: [
+          { en: "The tribunal voted to acquit the banker due to lack of evidence.", bn: "প্রমাণের অভাবে ট্রাইব্যুনাল ব্যাংকারটিকে খালাস দেওয়ার রায় দিল।" },
+          { en: "She acquitted herself brilliantly during the IBA viva board.", bn: "আইবিএ ভাইভা বোর্ডে তিনি অসাধারণ পারফরম্যান্স দেখিয়েছেন।" },
+          { en: "DNA testing helped acquit the wrongly accused man.", bn: "ডিএনএ পরীক্ষা ভুলভাবে অভিযুক্ত ব্যক্তিটিকে নির্দোষ প্রমাণ করল।" }
+        ],
+        trick: "Ac + quit (মুক্ত করা)। আদালত থেকে অভিযোগ মুক্ত করে দেওয়া = Acquit।"
+      },
+      acrid: {
+        pos: "Adj", bn: "ঝাঁঝালো, তীব্র কটু (গন্ধ, স্বাদ বা কথা)", en: "harsh; having an irritatingly strong and unpleasant taste or smell",
+        syn: ["pungent", "sharp", "harsh", "stinging"], ant: ["fragrant", "sweet", "pleasant", "mild"],
+        ibaSyn: ["caustic", "acerbic", "noxious", "mordant"], ibaAnt: ["redolent", "ambrosial", "balmy"],
+        ibaNote: "Antonym from Word Smart I: #695 REDOLENT (সুগন্ধি/fragrant) vs ACRID (কটু গন্ধ).",
+        examples: [
+          { en: "Thick, acrid smoke billowed from the chemical warehouse.", bn: "রাসায়নিক গুদাম থেকে ঘন ও ঝাঁঝালো ধোঁয়া বেরিয়ে আসছিল।" },
+          { en: "The debate turned acrid when personal accusations began.", bn: "ব্যক্তিগত অভিযোগ শুরু হওয়ায় বিতর্কটি তীব্র কটু হয়ে উঠল।" },
+          { en: "Burnt espresso leaves an unpleasant, acrid aftertaste.", bn: "পোড়া কফির স্বাদ কটু ও ঝাঁঝালো হয়।" }
+        ],
+        trick: "'Acrid' = Acid + Rid। এমন ঝাঁঝালো গন্ধ যা থেকে দ্রুত মুক্তি (rid) পেতে চান!"
+      },
+      acrimonious: {
+        pos: "Adj", bn: "তিক্ত, বিদ্বেষপূর্ণ বা রূঢ়", en: "bitter; angry and bitter in language or tone",
+        syn: ["bitter", "hostile", "angry", "harsh"], ant: ["friendly", "peaceful", "harmonious", "mild"],
+        ibaSyn: ["rancorous", "vitriolic", "caustic", "contentious"], ibaAnt: ["amicable", "conciliatory", "congenial", "cordial"],
+        ibaNote: "High-yield IBA Antonym: ACRIMONIOUS vs CONCILIATORY / AMICABLE.",
+        examples: [
+          { en: "The boardroom dispute escalated into an acrimonious lawsuit.", bn: "বোর্ডরুমের বিরোধটি এক তিক্ত মামলায় গড়াল।" },
+          { en: "Both partners avoided an acrimonious split for the staff's sake.", bn: "কর্মীদের স্বার্থে উভয় অংশীদার তিক্ত বিচ্ছেদ এড়িয়ে চলেছেন।" },
+          { en: "The online forum was filled with acrimonious comments.", bn: "অনলাইন ফোরামটি বিদ্বেষপূর্ণ মন্তব্যে ভরে গিয়েছিল।" }
+        ],
+        trick: "'Acri' (তিক্ত) + 'monious' (সম্পর্ক)। সম্পর্কে তীব্র তিক্ততা জমলেই তা Acrimonious।"
+      },
+      acronym: {
+        pos: "Noun", bn: "আদ্যক্ষর দিয়ে গঠিত সংক্ষিপ্ত শব্দ", en: "a word made up of the initials of other words",
+        syn: ["abbreviation", "initialism", "short form"], ant: ["full name", "expansion"],
+        ibaSyn: ["monogram", "portmanteau", "neologism"], ibaAnt: ["elaboration", "periphrasis"],
+        ibaNote: "Examples: IBA, GMAT, GRE, NASA, SAARC, BRAC.",
+        examples: [
+          { en: "KYC is a vital banking acronym standing for Know Your Customer.", bn: "KYC একটি গুরুত্বপূর্ণ ব্যাংকিং সংক্ষিপ্ত রূপ, যার অর্থ Know Your Customer।" },
+          { en: "New analysts must learn every financial acronym in the manual.", bn: "নতুন বিশ্লেষকদের ম্যানুয়ালের প্রতিটি আর্থিক সংক্ষিপ্ত রূপ শিখতে হয়।" },
+          { en: "Avoid using an unfamiliar acronym without defining it first.", bn: "আগে ব্যাখ্যা না করে অপরিচিত কোনো সংক্ষিপ্ত রূপ ব্যবহার করবেন না।" }
+        ],
+        trick: "Acro (শীর্ষ/প্রথম) + nym (নাম)। প্রতিটি শব্দের প্রথম অক্ষর নিয়ে নতুন নাম = Acronym।"
+      },
+      acumen: {
+        pos: "Noun", bn: "তীক্ষ্ণ বুদ্ধি, বিচক্ষণতা বা দূরদর্শিতা", en: "mental sharpness; the ability to make good judgments and quick decisions",
+        syn: ["shrewdness", "insight", "wisdom", "sharpness"], ant: ["ignorance", "stupidity", "naivety"],
+        ibaSyn: ["astuteness", "perspicacity", "sagacity", "discernment"], ibaAnt: ["obtuseness", "fatuousness", "myopia", "ineptitude"],
+        ibaNote: "Favorite GMAT/IBA Business Word! Collocation: 'business acumen', 'financial acumen'.",
+        examples: [
+          { en: "Her sharp business acumen turned the struggling branch profitable.", bn: "তার তীক্ষ্ণ ব্যবসায়িক বিচক্ষণতা দুর্বল শাখাটিকে লাভজনক করেছে।" },
+          { en: "Solving the liquidity crunch demanded rare strategic acumen.", bn: "তারল্য সংকট সমাধানে বিরল কৌশলগত দূরদর্শিতা প্রয়োজন ছিল।" },
+          { en: "He is widely respected for his political and legal acumen.", bn: "রাজনৈতিক ও আইনি বিচক্ষণতার জন্য তিনি ব্যাপকভাবে শ্রদ্ধেয়।" }
+        ],
+        trick: "Acu (তীক্ষ্ণ, যেমন acupuncture) + men। তীক্ষ্ণ বুদ্ধিসম্পন্ন মানুষের আছে Acumen!"
+      },
+      acute: {
+        pos: "Adj", bn: "তীব্র, সূক্ষ্ম, তীক্ষ্ণ বা সংকটাপন্ন", en: "sharp; severe, intense, or keenly perceptive",
+        syn: ["sharp", "severe", "intense", "keen"], ant: ["dull", "mild", "blunt", "chronic"],
+        ibaSyn: ["incisive", "astute", "exigent", "trenchant"], ibaAnt: ["obtuse", "chronic", "insipid", "blunt"],
+        ibaNote: "Medical/RC contrast: ACUTE (হঠাৎ ও তীব্র) vs CHRONIC (দীর্ঘমেয়াদি).",
+        examples: [
+          { en: "The region faced an acute shortage of clean drinking water.", bn: "অঞ্চলটি বিশুদ্ধ পানীয় জলের তীব্র সংকটের মুখোমুখি হয়েছিল।" },
+          { en: "She showed acute awareness of subtle market shifts.", bn: "বাজারের সূক্ষ্ম পরিবর্তন সম্পর্কে তিনি তীক্ষ্ণ সচেতনতা দেখিয়েছেন।" },
+          { en: "In geometry, an angle under 90 degrees is an acute angle.", bn: "জ্যামিতিতে ৯০ ডিগ্রির কম কোণকে সূক্ষ্মকোণ (acute angle) বলে।" }
+        ],
+        trick: "জ্যামিতির 'Acute Angle' (সূক্ষ্মকোণ) — যার মাথা খুব তীক্ষ্ণ (sharp)।"
+      },
+      "ad-lib": {
+        pos: "Verb", bn: "পূর্বপ্রস্তুতি ছাড়াই তাৎক্ষণিকভাবে বলা বা করা", en: "to improvise; to speak or perform in public without previously preparing",
+        syn: ["improvise", "extemporize", "invent"], ant: ["rehearse", "script", "plan", "prepare"],
+        ibaSyn: ["extemporaneous", "impromptu", "offhand"], ibaAnt: ["premeditated", "contrived", "methodical"],
+        ibaNote: "Latin 'ad libitum' (at one's pleasure). Synonym in GRE: 'Extemporize'.",
+        examples: [
+          { en: "When the projector failed, the speaker calmly ad-libbed his presentation.", bn: "প্রজেক্টর বন্ধ হয়ে গেলে বক্তা শান্তভাবে তাৎক্ষণিক বক্তব্য চালিয়ে গেলেন।" },
+          { en: "Great debaters know how to ad-lib a sharp rebuttal.", bn: "দক্ষ বিতার্কিকরা জানেন কীভাবে তাৎক্ষণিকভাবে তীক্ষ্ণ পাল্টা যুক্তি দিতে হয়।" },
+          { en: "Never ad-lib financial figures during an investor briefing.", bn: "বিনিয়োগকারী ব্রিফিংয়ে কখনোই আর্থিক পরিসংখ্যান মনগড়া বলবেন না।" }
+        ],
+        trick: "Ad + lib (liberty/স্বাধীনতা)। স্ক্রিপ্ট ছাড়াই স্বাধীনভাবে তাৎক্ষণিক বলা = Ad-lib।"
+      },
+      adage: {
+        pos: "Noun", bn: "প্রবাদ, নীতিবাক্য বা চিরন্তন উক্তি", en: "a proverb; a short statement expressing a general truth",
+        syn: ["proverb", "saying", "motto", "slogan"], ant: ["nonsense", "novelty"],
+        ibaSyn: ["aphorism", "maxim", "dictum", "axiom", "precept"], ibaAnt: ["neologism", "paradox"],
+        ibaNote: "Word Smart I Synonym Set: ADAGE = APHORISM = MAXIM = DICTUM = AXIOM.",
+        examples: [
+          { en: "The old adage 'a stitch in time saves nine' applies to risk management.", bn: "'সময়ের এক ফোঁড় অসময়ের দশ ফোঁড়' প্রবাদটি ঝুঁকি ব্যবস্থাপনায় দারুণ খাটে।" },
+          { en: "He opened his essay with a well-known Bengali adage.", bn: "তিনি একটি পরিচিত বাংলা প্রবাদ দিয়ে তার রচনা শুরু করলেন।" },
+          { en: "Time-tested adages often capture deep practical wisdom.", bn: "কালোত্তীর্ণ প্রবাদগুলোতে প্রায়ই গভীর বাস্তব প্রজ্ঞা লুকিয়ে থাকে।" }
+        ],
+        trick: "Ad + age (বয়স/যুগ)। যুগ যুগ ধরে প্রচলিত প্রবাদবাক্যই Adage।"
+      },
+      adamant: {
+        pos: "Adj", bn: "অটল, অনমনীয় বা জেদি", en: "stubborn; refusing to be persuaded or to change one's mind",
+        syn: ["stubborn", "unyielding", "firm", "resolute"], ant: ["flexible", "yielding", "compliant"],
+        ibaSyn: ["intransigent", "obdurate", "inexorable", "tenacious"], ibaAnt: ["amenable", "malleable", "docile", "vacillating"],
+        ibaNote: "Mega IBA/GRE Cluster: ADAMANT = INTRANSIGENT = OBDURATE = INEXORABLE. Antonym: MALLEABLE.",
+        examples: [
+          { en: "The regulator remained adamant about strict capital requirements.", bn: "নিয়ন্ত্রক সংস্থা কঠোর মূলধন শর্তের বিষয়ে অটল রইল।" },
+          { en: "She was adamant that every figure be double-checked.", bn: "প্রতিটি সংখ্যা দুবার যাচাই করার ব্যাপারে তিনি অনমনীয় ছিলেন।" },
+          { en: "Despite heavy lobbying, the committee stayed adamant.", bn: "প্রবল তদবির সত্ত্বেও কমিটি তার সিদ্ধান্তে অটল থাকল।" }
+        ],
+        trick: "'Adamantium' (উলভারিনের অটল ধাতু) যেমন ভাঙে না — তেমনই Adamant = অনমনীয়!"
+      },
+      address: {
+        pos: "Verb", bn: "মনোযোগ দেওয়া, সমস্যা মোকাবিলা করা বা ভাষণ দেওয়া", en: "to direct one's attention to; to speak to or deal with",
+        syn: ["tackle", "handle", "speak to", "attend to"], ant: ["ignore", "neglect", "avoid", "evade"],
+        ibaSyn: ["confront", "redress", "engage", "accost"], ibaAnt: ["shirk", "disregard", "circumvent", "forbear"],
+        ibaNote: "GMAT/IBA favorite verb usage: 'address the root cause' (মূল কারণ মোকাবিলা করা).",
+        examples: [
+          { en: "The new policy aims to address youth unemployment directly.", bn: "নতুন নীতিমালাটি সরাসরি তরুণদের বেকারত্ব মোকাবিলা করতে চায়।" },
+          { en: "The governor stepped up to address the banking summit.", bn: "গভর্নর ব্যাংকিং সম্মেলনে ভাষণ দেওয়ার জন্য মঞ্চে উঠলেন।" },
+          { en: "We must address these audit gaps before the deadline.", bn: "সময়সীমার আগেই আমাদের এই নিরীক্ষা ঘাটতিগুলো সমাধান করতে হবে।" }
+        ],
+        trick: "ঠিকানা (address) যেমন সরাসরি পৌঁছায়, সরাসরি কথা বলা বা সমস্যার মুখোমুখি হওয়াও Address।"
+      },
+      adduce: {
+        pos: "Verb", bn: "প্রমাণ বা উদাহরণ হিসেবে উপস্থাপন করা", en: "to bring forward as an example or as proof",
+        syn: ["cite", "present", "offer", "quote"], ant: ["hide", "conceal", "withhold", "suppress"],
+        ibaSyn: ["corroborate", "substantiate", "evince", "posit"], ibaAnt: ["refute", "rebut", "impugn", "belie"],
+        ibaNote: "Confusable Trap: Adduce (প্রমাণ দেখানো) vs Deduce (সিদ্ধান্তে আসা) vs Induce (প্ররোচিত করা).",
+        examples: [
+          { en: "The defense lawyer adduced three bank statements to prove innocence.", bn: "আসামিপক্ষের আইনজীবী নির্দোষ প্রমাণের জন্য তিনটি ব্যাংক বিবরণী উপস্থাপন করলেন।" },
+          { en: "Can you adduce any empirical data to support your forecast?", bn: "আপনার পূর্বাভাসের পক্ষে কোনো বাস্তব তথ্য উপস্থাপন করতে পারবেন?" },
+          { en: "The researcher adduced historical parallels in her paper.", bn: "গবেষক তার প্রবন্ধে ঐতিহাসিক দৃষ্টান্ত তুলে ধরেছেন।" }
+        ],
+        trick: "Ad (দিকে) + duce (নিয়ে আসা/lead)। যুক্তির পক্ষে প্রমাণ সামনে নিয়ে আসাই Adduce।"
+      },
+      adherent: {
+        pos: "Noun", bn: "অনুসারী, সমর্থক বা ভক্ত", en: "supporter; someone who supports a particular party, person, or set of ideas",
+        syn: ["follower", "supporter", "devotee", "fan"], ant: ["opponent", "critic", "rival", "enemy"],
+        ibaSyn: ["proponent", "advocate", "partisan", "zealot"], ibaAnt: ["adversary", "detractor", "iconoclast", "dissident"],
+        ibaNote: "Synonym Pair: ADHERENT = PROPONENT = PARTISAN.",
+        examples: [
+          { en: "He is a staunch adherent of value investing principles.", bn: "তিনি ভ্যালু ইনভেস্টিং নীতির একজন দৃঢ় অনুসারী।" },
+          { en: "The minimalist movement quickly gained young adherents.", bn: "মিনিমালিস্ট আন্দোলন দ্রুতই তরুণ সমর্থক পেয়ে গেল।" },
+          { en: "Even loyal adherents questioned the sudden policy reversal.", bn: "এমনকি অনুগত সমর্থকরাও হঠাৎ নীতি পরিবর্তনে প্রশ্ন তুলল।" }
+        ],
+        trick: "'Adhere' (আঠার মতো লেগে থাকা)। কোনো মতবাদের সাথে লেগে থাকা ব্যক্তিই Adherent।"
+      },
+      adjourn: {
+        pos: "Verb", bn: "সভা বা কার্যক্রম সাময়িকভাবে মুলতবি করা", en: "to postpone; to break off a meeting or legal case with the intention of resuming it later",
+        syn: ["postpone", "suspend", "defer", "recess"], ant: ["convene", "resume", "continue", "begin"],
+        ibaSyn: ["prorogue", "abeyance", "table", "hiatus"], ibaAnt: ["commence", "inaugurate", "marshal"],
+        ibaNote: "Analogy: ADJOURN : MEETING :: RECESS : TRIAL. Antonym: CONVENE (সভা আহ্বান করা).",
+        examples: [
+          { en: "The chairperson decided to adjourn the board meeting until Monday.", bn: "চেয়ারপার্সন বোর্ড সভা সোমবার পর্যন্ত মুলতবি করার সিদ্ধান্ত নিলেন।" },
+          { en: "The judge adjourned the hearing to review new affidavits.", bn: "নতুন হলফনামা পর্যালোচনার জন্য বিচারক শুনানি মুলতবি করলেন।" },
+          { en: "After four hours of debate, the committee voted to adjourn.", bn: "চার ঘণ্টা বিতর্কের পর কমিটি সভা মুলতবি করার পক্ষে ভোট দিল।" }
+        ],
+        trick: "Ad + journ (ফরাসি 'jour' = দিন)। আরেক দিনের (jour) জন্য সভা পিছিয়ে দেওয়াই Adjourn।"
+      },
+      adjunct: {
+        pos: "Noun", bn: "সংযুক্ত অংশ, সহায়ক উপাদান বা খণ্ডকালীন", en: "something added to or connected with something else, typically in a subordinate way",
+        syn: ["addition", "supplement", "accessory", "attachment"], ant: ["core", "essential", "main part"],
+        ibaSyn: ["appendage", "ancillary", "complement", "subordinate"], ibaAnt: ["integral", "substantive", "intrinsic"],
+        ibaNote: "Academic usage: 'Adjunct Faculty' (খণ্ডকালীন শিক্ষক). Antonym: INTEGRAL (অপরিহার্য অংশ).",
+        examples: [
+          { en: "Mobile apps are no longer a mere adjunct to banking; they are core.", bn: "মোবাইল অ্যাপ আর ব্যাংকিংয়ের নিছক সহায়ক অংশ নয়; এগুলো এখন মূল ভিত্তি।" },
+          { en: "She teaches corporate finance as an adjunct professor at IBA.", bn: "তিনি আইবিএ-তে খণ্ডকালীন অধ্যাপক হিসেবে কর্পোরেট ফাইন্যান্স পড়ান।" },
+          { en: "The workbook serves as a helpful adjunct to the main textbook.", bn: "ওয়ার্কবুকটি মূল পাঠ্যবইয়ের সহায়ক হিসেবে কাজ করে।" }
+        ],
+        trick: "Ad + junct (junction/সংযোগ)। মূল জিনিসের সাথে অতিরিক্ত হিসেবে যুক্ত (join) হওয়া অংশই Adjunct।"
+      },
+      admonish: {
+        pos: "Verb", bn: "কঠোরভাবে সতর্ক করা বা মৃদু তিরস্কার করা", en: "to warn; to reprimand someone firmly",
+        syn: ["warn", "scold", "caution", "reprimand"], ant: ["praise", "applaud", "commend", "encourage"],
+        ibaSyn: ["reprove", "reproach", "rebuke", "chastise", "censure"], ibaAnt: ["laud", "extol", "acclaim", "exalt"],
+        ibaNote: "GRE/IBA Intensity Scale: Reprove/Admonish (মৃদু সতর্ক/তিরস্কার) < Rebuke < Castigate (তীব্র ভর্ৎসনা).",
+        examples: [
+          { en: "The central bank admonished lenders for lax credit checks.", bn: "শিথিল ঋণ যাচাইয়ের জন্য কেন্দ্রীয় ব্যাংক ব্যাংকগুলোকে সতর্ক করেছে।" },
+          { en: "The mentor gently admonished the intern for missing the briefing.", bn: "ব্রিফিং মিস করায় মেন্টর ইন্টার্নটিকে মৃদু তিরস্কার করলেন।" },
+          { en: "Doctors admonish patients not to skip prescribed doses.", bn: "চিকিৎসকরা রোগীদের নির্ধারিত ওষুধ বাদ না দেওয়ার জন্য সতর্ক করেন।" }
+        ],
+        trick: "Ad + monish (monitor)। ক্লাসের মনিটর যেমন দুষ্টুমি করলে সতর্ক করে, Admonish = সতর্ক করা।"
+      }
+    };
+
+    /* =========================================================================
+       4. STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      LEARNED: "ws1_iba850_learned_v1",
+      BOOKMARKS: "ws1_iba850_bookmarks_v1",
+      STORIES: "ws1_iba850_stories_v1",
+      DETAILS: "ws1_iba850_details_v1",
+      THEME: "ws1_iba850_theme_v1"
+    };
+
+    let state = {
+      activeTab: "story",
+      activeVolume: 1,
+      activeChapter: 1,
+      selectedWord: "abase",
+      learnedWords: new Set(),
+      bookmarkedWords: new Set(),
+      cachedStories: { ...PRELOADED_STORIES },
+      cachedDetails: { ...PRELOADED_DETAILS },
+      loadingChapters: new Set(),
+      loadingWords: new Set(),
+      chapterErrors: {},
+      fontSizeLevel: 0,
+      wbFilter: "all",
+      wbLetter: "ALL",
+      wbVolume: "all",
+      wbSearch: "",
+      wbPage: 1,
+      isPreloadingVolume: false,
+      cancelPreloadFlag: false,
+      quiz: {
+        questions: [],
+        currentIndex: 0,
+        score: 0,
+        answered: false,
+        selectedIdx: null,
+        finished: false
+      }
+    };
+
+    function loadState() {
+      try {
+        const l = localStorage.getItem(STORAGE_KEYS.LEARNED);
+        if (l) {
+          const arr = JSON.parse(l);
+          if (Array.isArray(arr)) state.learnedWords = new Set(arr.filter(k => WORD_BY_KEY[k]));
+        }
+        const b = localStorage.getItem(STORAGE_KEYS.BOOKMARKS);
+        if (b) {
+          const arr = JSON.parse(b);
+          if (Array.isArray(arr)) state.bookmarkedWords = new Set(arr.filter(k => WORD_BY_KEY[k]));
+        }
+        const s = localStorage.getItem(STORAGE_KEYS.STORIES);
+        if (s) {
+          const obj = JSON.parse(s);
+          if (obj && typeof obj === "object") state.cachedStories = { ...PRELOADED_STORIES, ...obj };
+        }
+        const d = localStorage.getItem(STORAGE_KEYS.DETAILS);
+        if (d) {
+          const obj = JSON.parse(d);
+          if (obj && typeof obj === "object") state.cachedDetails = { ...PRELOADED_DETAILS, ...obj };
+        }
+        if (localStorage.getItem(STORAGE_KEYS.THEME) === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {
+        console.warn("Storage load warning:", e);
+      }
+    }
+
+    function saveLearned() { try { localStorage.setItem(STORAGE_KEYS.LEARNED, JSON.stringify([...state.learnedWords])); } catch (e) {} }
+    function saveBookmarks() { try { localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify([...state.bookmarkedWords])); } catch (e) {} }
+    function saveStories() { try { localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(state.cachedStories)); } catch (e) {} }
+    function saveDetails() { try { localStorage.setItem(STORAGE_KEYS.DETAILS, JSON.stringify(state.cachedDetails)); } catch (e) {} }
+
+    function toBnNum(num) {
+      const d = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return String(num).replace(/\d/g, x => d[x]);
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900 dark:bg-slate-700 text-white",
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white"
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function getChapterWords(chId) {
+      const start = (chId - 1) * 10;
+      return MASTER_WORDS.slice(start, start + 10);
+    }
+
+    /* =========================================================================
+       5. GEMINI API ENGINE (ROBUST JSON + EXPONENTIAL BACKOFF + IBA/GRE CARDS)
+       ========================================================================= */
+    const apiKey = ""; // Runtime-provided API key
+    const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    function safeParseJSON(raw) {
+      let cleaned = (raw || "").trim();
+      if (cleaned.startsWith("```")) {
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+      }
+      return JSON.parse(cleaned);
+    }
+
+    async function callGeminiJSON(promptText, responseSchema) {
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: responseSchema
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(GEMINI_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Empty AI response");
+          return safeParseJSON(rawText);
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastError || new Error("Gemini API failed");
+    }
+
+    const WORD_CARD_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        word: { type: "STRING" },
+        pos: { type: "STRING" },
+        bn: { type: "STRING" },
+        en: { type: "STRING" },
+        syn: { type: "ARRAY", items: { type: "STRING" } },
+        ant: { type: "ARRAY", items: { type: "STRING" } },
+        ibaSyn: { type: "ARRAY", items: { type: "STRING" } },
+        ibaAnt: { type: "ARRAY", items: { type: "STRING" } },
+        ibaNote: { type: "STRING" },
+        examples: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              en: { type: "STRING" },
+              bn: { type: "STRING" }
+            },
+            required: ["en", "bn"]
+          }
+        },
+        trick: { type: "STRING" }
+      },
+      required: ["word", "pos", "bn", "en", "syn", "ant", "ibaSyn", "ibaAnt", "ibaNote", "examples", "trick"]
+    };
+
+    async function generateChapterWithAI(chId, forceRegenerate = false) {
+      if (!forceRegenerate && state.cachedStories[chId]) return;
+      if (state.loadingChapters.has(chId)) return;
+
+      state.loadingChapters.add(chId);
+      delete state.chapterErrors[chId];
+      if (state.activeChapter === chId && state.activeTab === "story") renderStory();
+
+      const chMeta = getChapterMeta(chId);
+      const volMeta = VOLUMES[Math.ceil(chId / 5) - 1];
+      const chWords = getChapterWords(chId);
+      const wordListStr = chWords.map(([id, w, def]) => `- ${w}: ${def}`).join("\n");
+
+      const prompt = `You are a master Bengali novelist and top IBA / GMAT / GRE verbal instructor in Bangladesh.
+Write Chapter ${chId} ("${chMeta.title}") of the ongoing Bangla novel "${volMeta.title}" about protagonist Aryan (আরিয়ান).
+Chapter Arc: ${chMeta.arc}
+
+CRITICAL INSTRUCTIONS:
+1. Write a natural, gripping Bangla story of 3 paragraphs (~230–300 Bengali words total).
+2. Weave ALL 10 exact English words below naturally into the Bangla story, each wrapped in double square brackets like [[Word]] (exact spelling):
+${wordListStr}
+3. Provide complete IBA/GMAT/GRE-grade study cards for ALL 10 words:
+   - word: exact English word
+   - pos: part of speech (Noun/Verb/Adj/etc.)
+   - bn: clear, natural Bangla meaning
+   - en: concise Word Smart I definition + nuanced exam context
+   - syn: 3–4 everyday English synonyms
+   - ant: 3–4 everyday English antonyms
+   - ibaSyn: 3–5 high-frequency GMAT/GRE/IBA exam-grade synonyms (prefer Word Smart I / Barron's GRE vocabulary)
+   - ibaAnt: 3–5 high-frequency GMAT/GRE/IBA exam-grade antonyms
+   - ibaNote: High-yield IBA/GRE exam tip, analogy pair (e.g., WORD : X :: Y : Z), or confusable word trap
+   - examples: 3 varied sentences (corporate/banking, academic/editorial, everyday) with accurate Bangla translations (en, bn)
+   - trick: catchy, memorable Bangla-English mnemonic trick.`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          paragraphs: { type: "ARRAY", items: { type: "STRING" } },
+          words: { type: "ARRAY", items: WORD_CARD_SCHEMA }
+        },
+        required: ["paragraphs", "words"]
+      };
+
+      try {
+        const result = await callGeminiJSON(prompt, schema);
+        if (!Array.isArray(result.paragraphs) || result.paragraphs.length === 0) {
+          throw new Error("Invalid story format");
+        }
+        state.cachedStories[chId] = result.paragraphs;
+        if (Array.isArray(result.words)) {
+          result.words.forEach(wObj => {
+            const key = (wObj.word || "").toLowerCase().trim();
+            if (WORD_BY_KEY[key]) {
+              state.cachedDetails[key] = {
+                pos: wObj.pos || "Word",
+                bn: wObj.bn || "",
+                en: wObj.en || WORD_BY_KEY[key].en,
+                syn: Array.isArray(wObj.syn) ? wObj.syn : [],
+                ant: Array.isArray(wObj.ant) ? wObj.ant : [],
+                ibaSyn: Array.isArray(wObj.ibaSyn) ? wObj.ibaSyn : [],
+                ibaAnt: Array.isArray(wObj.ibaAnt) ? wObj.ibaAnt : [],
+                ibaNote: wObj.ibaNote || "",
+                examples: Array.isArray(wObj.examples) ? wObj.examples : [],
+                trick: wObj.trick || ""
+              };
+            }
+          });
+        }
+        saveStories();
+        saveDetails();
+        updateProgressUI();
+        showToast(`অধ্যায় ${toBnNum(chId)} সফলভাবে তৈরি ও সংরক্ষণ হয়েছে!`, "success");
+      } catch (err) {
+        state.chapterErrors[chId] = "গল্পটি তৈরি করতে সমস্যা হয়েছে। নেটওয়ার্ক যাচাই করে আবার চেষ্টা করুন।";
+        showToast(`অধ্যায় ${toBnNum(chId)} লোড করতে সমস্যা হয়েছে।`, "error");
+      } finally {
+        state.loadingChapters.delete(chId);
+        renderChapterPills();
+        if (state.activeChapter === chId && state.activeTab === "story") renderStory();
+        renderInspector(false);
+        if (state.activeTab === "wordbank") renderWordBank();
+      }
+    }
+
+    async function fetchSingleWordWithAI(wordKey) {
+      if (state.cachedDetails[wordKey] || state.loadingWords.has(wordKey)) return;
+      const meta = WORD_BY_KEY[wordKey];
+      if (!meta) return;
+
+      state.loadingWords.add(wordKey);
+      renderInspector(false);
+
+      const prompt = `Provide a complete IBA / GMAT / GRE standard Bangla-English vocabulary study card for the Word Smart I word "${meta.word}" (Word Smart I definition: "${meta.en}").
+Include:
+- word: "${meta.word}"
+- pos: part of speech
+- bn: clear, natural Bangla meaning
+- en: Word Smart I definition + nuanced exam meaning
+- syn: 3–4 everyday synonyms
+- ant: 3–4 everyday antonyms
+- ibaSyn: 3–5 high-frequency GMAT/GRE/IBA exam-grade synonyms
+- ibaAnt: 3–5 high-frequency GMAT/GRE/IBA exam-grade antonyms
+- ibaNote: High-yield IBA/GRE analogy pair or confusable word trap
+- examples: 3 varied sentences (corporate/banking, academic, everyday) with Bangla translations
+- trick: catchy Bangla-English mnemonic trick.`;
+
+      try {
+        const res = await callGeminiJSON(prompt, WORD_CARD_SCHEMA);
+        state.cachedDetails[wordKey] = {
+          pos: res.pos || "Word",
+          bn: res.bn || "",
+          en: res.en || meta.en,
+          syn: Array.isArray(res.syn) ? res.syn : [],
+          ant: Array.isArray(res.ant) ? res.ant : [],
+          ibaSyn: Array.isArray(res.ibaSyn) ? res.ibaSyn : [],
+          ibaAnt: Array.isArray(res.ibaAnt) ? res.ibaAnt : [],
+          ibaNote: res.ibaNote || "",
+          examples: Array.isArray(res.examples) ? res.examples : [],
+          trick: res.trick || ""
+        };
+        saveDetails();
+      } catch (err) {
+        showToast(`"${meta.word}" শব্দের বিস্তারিত লোড করা যায়নি।`, "error");
+      } finally {
+        state.loadingWords.delete(wordKey);
+        renderInspector(false);
+        if (state.activeTab === "wordbank") renderWordBank();
+      }
+    }
+
+    async function preloadCurrentVolume() {
+      if (state.isPreloadingVolume) return;
+      const startCh = (state.activeVolume - 1) * 5 + 1;
+      const chIds = [startCh, startCh + 1, startCh + 2, startCh + 3, startCh + 4];
+      const missing = chIds.filter(id => !state.cachedStories[id]);
+
+      if (missing.length === 0) {
+        showToast(`খণ্ড ${toBnNum(state.activeVolume)}-এর সব অধ্যায় আগেই তৈরি করা আছে!`, "success");
+        return;
+      }
+
+      state.isPreloadingVolume = true;
+      state.cancelPreloadFlag = false;
+      const wrap = document.getElementById("preload-progress-wrap");
+      const statusTxt = document.getElementById("preload-status-text");
+      const pctTxt = document.getElementById("preload-pct-text");
+      const bar = document.getElementById("preload-bar");
+      const btnCancel = document.getElementById("btn-cancel-preload");
+
+      wrap.classList.remove("hidden");
+      btnCancel.classList.remove("hidden");
+
+      let done = 0;
+      for (const chId of missing) {
+        if (state.cancelPreloadFlag) {
+          statusTxt.textContent = `খণ্ড ${toBnNum(state.activeVolume)} প্রিলোড বাতিল করা হয়েছে।`;
+          break;
+        }
+        statusTxt.textContent = `খণ্ড ${toBnNum(state.activeVolume)} • অধ্যায় ${toBnNum(chId)} তৈরি হচ্ছে... (${toBnNum(done + 1)}/${toBnNum(missing.length)})`;
+        const pct = Math.round((done / missing.length) * 100);
+        pctTxt.textContent = `${pct}%`;
+        bar.style.width = `${pct}%`;
+        await generateChapterWithAI(chId, false);
+        done++;
+      }
+
+      if (!state.cancelPreloadFlag) {
+        pctTxt.textContent = "100%";
+        bar.style.width = "100%";
+        statusTxt.textContent = `খণ্ড ${toBnNum(state.activeVolume)}-এর সব অধ্যায় লোড সম্পন্ন হয়েছে!`;
+      }
+
+      state.isPreloadingVolume = false;
+      btnCancel.classList.add("hidden");
+      setTimeout(() => wrap.classList.add("hidden"), 2500);
+    }
+
+    /* =========================================================================
+       6. SPEECH SYNTHESIS (AUDIO PRONUNCIATION)
+       ========================================================================= */
+    function speakWord(word) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = "en-US";
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       7. UI RENDERERS
+       ========================================================================= */
+    function updateProgressUI() {
+      const count = state.learnedWords.size;
+      const total = MASTER_WORDS.length;
+      const pct = Math.round((count / total) * 100);
+      const cachedChCount = Object.keys(state.cachedStories).length;
+      const bmCount = state.bookmarkedWords.size;
+
+      document.getElementById("progress-text").textContent = `${toBnNum(count)} / ${toBnNum(total)} শেখা`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+      document.getElementById("cached-stat-pill").textContent = `Ch: ${cachedChCount}/85`;
+      document.getElementById("bookmark-stat-pill").textContent = `★ ${bmCount}`;
+
+      document.getElementById("progress-text-mobile").textContent = `${toBnNum(count)}/${toBnNum(total)} শেখা`;
+      document.getElementById("progress-bar-mobile").style.width = `${pct}%`;
+      document.getElementById("cached-stat-mobile").textContent = `Ch ${cachedChCount}/85`;
+      document.getElementById("bookmark-stat-mobile").textContent = `★ ${bmCount}`;
+    }
+
+    function renderVolumeTabs() {
+      const container = document.getElementById("volume-tabs");
+      container.innerHTML = VOLUMES.map(v => {
+        const isActive = state.activeVolume === v.id;
+        return `
+          <button onclick="selectVolume(${v.id})"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${
+              isActive
+                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                : "bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+            }">
+            খণ্ড ${toBnNum(v.id)}
+          </button>
+        `;
+      }).join("");
+
+      const vol = VOLUMES[state.activeVolume - 1];
+      const startWord = (vol.id - 1) * 50 + 1;
+      const endWord = vol.id * 50;
+      document.getElementById("volume-banner").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full font-bold">Words #${startWord}–#${endWord}</span>
+          <span class="text-[11px] bg-black/20 px-2.5 py-0.5 rounded-full">যেকোনো ইংরেজি শব্দে ক্লিক করুন</span>
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold mt-1.5">${vol.title}</h3>
+        <p class="text-xs sm:text-sm text-indigo-100 mt-0.5">${vol.desc}</p>
+      `;
+    }
+
+    function renderChapterPills() {
+      const container = document.getElementById("chapter-pills");
+      const startCh = (state.activeVolume - 1) * 5 + 1;
+      let html = "";
+      for (let chId = startCh; chId < startCh + 5; chId++) {
+        const isActive = state.activeChapter === chId;
+        const isCached = Boolean(state.cachedStories[chId]);
+        const chWords = getChapterWords(chId);
+        const learnedCount = chWords.filter(([, w]) => state.learnedWords.has(w.toLowerCase())).length;
+
+        html += `
+          <button onclick="selectChapter(${chId})"
+            class="px-3 py-2 rounded-xl text-xs font-semibold transition border flex items-center gap-2 ${
+              isActive
+                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+            }">
+            <span class="w-2 h-2 rounded-full ${isCached ? "bg-emerald-400" : "bg-amber-400"}" title="${isCached ? "অফলাইনে প্রস্তুত" : "AI দিয়ে লোড হবে"}"></span>
+            <span>অধ্যায় ${toBnNum(chId)}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? "bg-white/20" : "bg-slate-100 dark:bg-slate-800"}">${learnedCount}/10</span>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function getFontSizeClass() {
+      const map = { "-1": "text-base leading-8", "0": "text-lg leading-9", "1": "text-xl leading-10", "2": "text-2xl leading-[2.8rem]" };
+      return map[String(state.fontSizeLevel)] || map["0"];
+    }
+
+    function formatStoryParagraph(text) {
+      return text.replace(/\[\[([a-zA-Z-]+)\]\]/g, (match, rawWord) => {
+        const key = rawWord.toLowerCase();
+        const isLearned = state.learnedWords.has(key);
+        const isBookmarked = state.bookmarkedWords.has(key);
+        const isActive = state.selectedWord === key;
+        const classes = ["vocab-word", isLearned ? "learned" : "", isBookmarked ? "bookmarked" : "", isActive ? "active-word" : ""].filter(Boolean).join(" ");
+        const badge = (isLearned ? `<span class="text-[11px]">✓</span>` : "") + (isBookmarked ? `<span class="text-[10px] text-amber-500">★</span>` : "");
+        return `<span class="${classes}" onclick="inspectWord('${key}', true)" role="button" tabindex="0">${rawWord}${badge}</span>`;
+      });
+    }
+
+    function renderStory() {
+      const container = document.getElementById("story-container");
+      const chId = state.activeChapter;
+      const chMeta = getChapterMeta(chId);
+      const chWords = getChapterWords(chId);
+      const isLoading = state.loadingChapters.has(chId);
+      const errorMsg = state.chapterErrors[chId];
+      const paragraphs = state.cachedStories[chId];
+
+      const quickChips = chWords.map(([, w]) => {
+        const key = w.toLowerCase();
+        const isLearned = state.learnedWords.has(key);
+        const isBookmarked = state.bookmarkedWords.has(key);
+        const isActive = state.selectedWord === key;
+        return `
+          <button onclick="inspectWord('${key}', true)"
+            class="font-en text-xs font-semibold px-2.5 py-1 rounded-lg border transition ${
+              isActive
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : isLearned
+                  ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                  : "bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+            }">
+            ${w}${isLearned ? " ✓" : ""}${isBookmarked ? " ★" : ""}
+          </button>
+        `;
+      }).join("");
+
+      let bodyHtml = "";
+      if (isLoading) {
+        bodyHtml = `
+          <div class="py-8 space-y-4">
+            <div class="flex items-center gap-3 text-indigo-600 dark:text-indigo-400 text-sm font-semibold">
+              <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+              <span>অধ্যায় ${toBnNum(chId)}-এর বাংলা গল্প ও ১০টি IBA/GRE স্টাডি কার্ড তৈরি হচ্ছে...</span>
+            </div>
+            <div class="space-y-3">
+              <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded-lg w-full skeleton"></div>
+              <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded-lg w-11/12 skeleton"></div>
+              <div class="h-4 bg-slate-200 dark:bg-slate-700 rounded-lg w-4/5 skeleton"></div>
+            </div>
+          </div>
+        `;
+      } else if (errorMsg) {
+        bodyHtml = `
+          <div class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 text-center space-y-3">
+            <p class="text-sm font-semibold text-rose-700 dark:text-rose-300">${errorMsg}</p>
+            <button onclick="generateChapterWithAI(${chId}, true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">আবার চেষ্টা করুন</button>
+          </div>
+        `;
+      } else if (paragraphs) {
+        const fontClass = getFontSizeClass();
+        bodyHtml = `<div class="space-y-4">${paragraphs.map(p => `<p class="${fontClass} text-slate-800 dark:text-slate-200">${formatStoryParagraph(p)}</p>`).join("")}</div>`;
+      }
+
+      container.innerHTML = `
+        <article class="bg-white dark:bg-slate-800/90 rounded-2xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-700 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 dark:border-slate-700 pb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2.5 py-1 rounded-lg">খণ্ড ${toBnNum(state.activeVolume)} • অধ্যায় ${toBnNum(chId)} / ৮৫</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-2">${chMeta.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">${chMeta.arc}</p>
+            </div>
+            <button onclick="generateChapterWithAI(${chId}, true)" ${isLoading ? "disabled" : ""}
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition disabled:opacity-50">
+              ↻ পুনরায় গল্প লিখুন
+            </button>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">এই অধ্যায়ের ১০টি শব্দ:</p>
+            <div class="flex flex-wrap gap-1.5">${quickChips}</div>
+          </div>
+
+          ${bodyHtml}
+
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
+            <button onclick="selectChapter(${Math.max(1, chId - 1)})" ${chId === 1 ? "disabled" : ""}
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition">
+              ← পূর্ববর্তী অধ্যায়
+            </button>
+            <button onclick="selectChapter(${Math.min(85, chId + 1)})" ${chId === 85 ? "disabled" : ""}
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 transition">
+              পরবর্তী অধ্যায় →
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderChipWithCrossLink(wordStr, styleClass, isMobile) {
+      const cleanKey = (wordStr || "").toLowerCase().trim();
+      const existsInMaster = Boolean(WORD_BY_KEY[cleanKey]);
+      if (existsInMaster) {
+        return `<button onclick="inspectWord('${cleanKey}', ${isMobile})" title="Word Smart I #${WORD_BY_KEY[cleanKey].id} — ক্লিক করে দেখুন" class="font-en text-xs font-semibold px-2.5 py-1 rounded-full border transition hover:scale-105 inline-flex items-center gap-1 cursor-pointer ${styleClass}">${wordStr}<span class="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-amber-400 inline-block"></span></button>`;
+      }
+      return `<span class="font-en text-xs font-semibold px-2.5 py-1 rounded-full border ${styleClass}">${wordStr}</span>`;
+    }
+
+    function buildInspectorHTML(wordKey, isMobile = false) {
+      const meta = WORD_BY_KEY[wordKey];
+      if (!meta) return "";
+      const detail = state.cachedDetails[wordKey];
+      const isLoading = state.loadingWords.has(wordKey);
+      const isLearned = state.learnedWords.has(wordKey);
+      const isBookmarked = state.bookmarkedWords.has(wordKey);
+
+      const chWords = getChapterWords(meta.chapter).map(([, w]) => w.toLowerCase());
+      const posInCh = chWords.indexOf(wordKey);
+      const prevKey = chWords[(posInCh - 1 + chWords.length) % chWords.length];
+      const nextKey = chWords[(posInCh + 1) % chWords.length];
+
+      let bodyHtml = "";
+      if (detail) {
+        const synHtml = (detail.syn || []).map(s => renderChipWithCrossLink(s, "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800", isMobile)).join("");
+        const antHtml = (detail.ant || []).map(a => renderChipWithCrossLink(a, "bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800", isMobile)).join("");
+        const ibaSynHtml = (detail.ibaSyn || []).map(s => renderChipWithCrossLink(s, "bg-indigo-50 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 border-indigo-200 dark:border-indigo-700", isMobile)).join("");
+        const ibaAntHtml = (detail.ibaAnt || []).map(a => renderChipWithCrossLink(a, "bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-700", isMobile)).join("");
+
+        const exHtml = (detail.examples || []).map((ex, i) => {
+          const escaped = meta.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const boldedEn = ex.en.replace(new RegExp(`(${escaped}[a-z]*)`, "gi"), `<strong class="text-indigo-700 dark:text-indigo-300">$1</strong>`);
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/80 space-y-1">
+              <p class="font-en text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${i + 1}. ${boldedEn}</p>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${ex.bn}</p>
+            </div>
+          `;
+        }).join("");
+
+        bodyHtml = `
+          <div class="space-y-4">
+            <!-- Standard Synonyms & Antonyms -->
+            <div class="grid grid-cols-1 gap-3">
+              <div>
+                <h4 class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Standard Synonyms (সমার্থক)</h4>
+                <div class="flex flex-wrap gap-1.5">${synHtml || '<span class="text-xs text-slate-400">—</span>'}</div>
+              </div>
+              <div>
+                <h4 class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Standard Antonyms (বিপরীত)</h4>
+                <div class="flex flex-wrap gap-1.5">${antHtml || '<span class="text-xs text-slate-400">—</span>'}</div>
+              </div>
+            </div>
+
+            <!-- GMAT / GRE / IBA Standard Section -->
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50/90 to-amber-50/70 dark:from-indigo-950/60 dark:to-slate-900 border border-indigo-200/80 dark:border-indigo-800/70 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-600 text-white tracking-wider">GMAT / GRE / IBA STANDARD</span>
+                <span class="text-[10px] text-slate-500 dark:text-slate-400">● ডটযুক্ত শব্দে ক্লিক করুন</span>
+              </div>
+              <div>
+                <h5 class="text-[11px] font-bold text-indigo-800 dark:text-indigo-300 mb-1">High-Frequency Synonyms</h5>
+                <div class="flex flex-wrap gap-1.5">${ibaSynHtml || '<span class="text-xs text-slate-400">—</span>'}</div>
+              </div>
+              <div>
+                <h5 class="text-[11px] font-bold text-amber-800 dark:text-amber-300 mb-1">High-Frequency Antonyms</h5>
+                <div class="flex flex-wrap gap-1.5">${ibaAntHtml || '<span class="text-xs text-slate-400">—</span>'}</div>
+              </div>
+              ${detail.ibaNote ? `
+                <div class="pt-2 border-t border-indigo-200/70 dark:border-indigo-800/70">
+                  <p class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed"><strong class="text-indigo-700 dark:text-indigo-300">🎯 IBA/GRE Strategy:</strong> ${detail.ibaNote}</p>
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Memory Trick -->
+            <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60">
+              <h4 class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5 mb-1"><span>💡</span> মনে রাখার কৌশল (Memory Trick)</h4>
+              <p class="text-sm text-amber-950 dark:text-amber-100 leading-relaxed">${detail.trick || "—"}</p>
+            </div>
+
+            <!-- 3 Examples -->
+            <div>
+              <h4 class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">বাক্যে ব্যবহার (Examples)</h4>
+              <div class="space-y-2">${exHtml}</div>
+            </div>
+          </div>
+        `;
+      } else if (isLoading) {
+        bodyHtml = `
+          <div class="space-y-4 py-2">
+            <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+              IBA/GRE স্টাডি কার্ড ও বাংলা অর্থ তৈরি হচ্ছে...
+            </p>
+            <div class="h-20 bg-slate-100 dark:bg-slate-800 rounded-xl skeleton"></div>
+            <div class="h-28 bg-slate-100 dark:bg-slate-800 rounded-xl skeleton"></div>
+            <div class="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl skeleton"></div>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 text-center space-y-3">
+            <p class="text-xs text-slate-500 dark:text-slate-400">এই শব্দের IBA/GRE স্টাডি কার্ড এখনো লোড করা হয়নি।</p>
+            <button onclick="fetchSingleWordWithAI('${wordKey}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">বিস্তারিত লোড করুন</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="p-5 bg-gradient-to-r from-indigo-700 to-indigo-800 dark:from-indigo-900 dark:to-slate-800 text-white shrink-0">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md font-bold">${detail?.pos || "Word Smart I"}</span>
+                <span class="text-[11px] font-mono text-indigo-200">#${meta.id} • Ch ${meta.chapter}</span>
+              </div>
+              <h3 class="font-en text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">${meta.word}</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleBookmark('${wordKey}')" title="কঠিন / রিভিশন বুকমার্ক" class="p-2 rounded-xl transition active:scale-95 ${isBookmarked ? "bg-amber-400 text-slate-900" : "bg-white/15 hover:bg-white/25 text-white"}">
+                <svg class="w-4 h-4" fill="${isBookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+              </button>
+              <button onclick="speakWord('${meta.word}')" title="উচ্চারণ শুনুন" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              </button>
+              ${isMobile ? `<button onclick="closeMobileModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ""}
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-white/15 space-y-1">
+            <p class="text-base font-bold text-amber-200">${detail?.bn || (isLoading ? "বাংলা অর্থ লোড হচ্ছে..." : "বাংলা অর্থ দেখতে লোড করুন")}</p>
+            <p class="font-en text-xs text-indigo-100">${detail?.en || meta.en}</p>
+          </div>
+        </div>
+
+        <div class="p-5 overflow-y-auto flex-1">${bodyHtml}</div>
+
+        <div class="p-4 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-700 shrink-0 space-y-2">
+          <button onclick="toggleLearned('${wordKey}')"
+            class="w-full py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 ${
+              isLearned ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-indigo-600 hover:bg-indigo-700 text-white"
+            }">
+            <span>${isLearned ? "✓" : "○"}</span>
+            <span>${isLearned ? "শেখা হয়েছে (Learned)" : "শেখা হয়েছে হিসেবে চিহ্নিত করুন"}</span>
+          </button>
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="inspectWord('${prevKey}', ${isMobile})" class="flex-1 py-2 px-3 rounded-xl text-xs font-en font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition">← ${WORD_BY_KEY[prevKey]?.word}</button>
+            <button onclick="inspectWord('${nextKey}', ${isMobile})" class="flex-1 py-2 px-3 rounded-xl text-xs font-en font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition">${WORD_BY_KEY[nextKey]?.word} →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspector(openMobileIfSmall = false) {
+      document.getElementById("inspector-desktop-card").innerHTML = buildInspectorHTML(state.selectedWord, false);
+      document.getElementById("mobile-modal-sheet").innerHTML = buildInspectorHTML(state.selectedWord, true);
+      if (openMobileIfSmall && window.innerWidth < 1024) {
+        const b = document.getElementById("mobile-modal-backdrop");
+        b.classList.remove("hidden");
+        b.classList.add("flex");
+      }
+    }
+
+    function closeMobileModal() {
+      const b = document.getElementById("mobile-modal-backdrop");
+      b.classList.add("hidden");
+      b.classList.remove("flex");
+    }
+
+    /* =========================================================================
+       8. 850-WORD BANK VIEW (SEARCH, A-Z, 17 VOLUMES, STATUS, PAGINATION)
+       ========================================================================= */
+    function initWordBankFilters() {
+      const letters = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+      document.getElementById("letter-filter-bar").innerHTML = letters.map(l => `
+        <button onclick="setLetterFilter('${l}')" data-letter="${l}"
+          class="letter-btn font-en px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+            l === "ALL" ? "bg-indigo-600 text-white" : "bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+          }">${l}</button>
+      `).join("");
+
+      const volSel = document.getElementById("wb-volume-select");
+      VOLUMES.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = String(v.id);
+        opt.textContent = v.title;
+        volSel.appendChild(opt);
+      });
+    }
+
+    function setLetterFilter(letter) {
+      state.wbLetter = letter;
+      state.wbPage = 1;
+      document.querySelectorAll(".letter-btn").forEach(btn => {
+        const active = btn.dataset.letter === letter;
+        btn.className = active
+          ? "letter-btn font-en px-2 py-1 rounded-lg text-[11px] font-bold transition bg-indigo-600 text-white"
+          : "letter-btn font-en px-2 py-1 rounded-lg text-[11px] font-bold transition bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700";
+      });
+      renderWordBank();
+    }
+
+    function renderWordBank() {
+      const q = state.wbSearch.trim().toLowerCase();
+      const filtered = MASTER_WORDS.filter(([id, word, en]) => {
+        const key = word.toLowerCase();
+        const isLearned = state.learnedWords.has(key);
+        const isBookmarked = state.bookmarkedWords.has(key);
+        const isCached = Boolean(state.cachedDetails[key]);
+
+        if (state.wbFilter === "learned" && !isLearned) return false;
+        if (state.wbFilter === "unlearned" && isLearned) return false;
+        if (state.wbFilter === "bookmarked" && !isBookmarked) return false;
+        if (state.wbFilter === "cached" && !isCached) return false;
+        if (state.wbLetter !== "ALL" && !word.toUpperCase().startsWith(state.wbLetter)) return false;
+        if (state.wbVolume !== "all" && Math.ceil(id / 50) !== Number(state.wbVolume)) return false;
+        if (q) {
+          const bn = state.cachedDetails[key]?.bn || "";
+          return word.toLowerCase().includes(q) || en.toLowerCase().includes(q) || bn.includes(q) || String(id) === q || `#${id}` === q;
+        }
+        return true;
+      });
+
+      document.getElementById("wb-count-label").textContent = `${toBnNum(filtered.length)}টি শব্দ পাওয়া গেছে`;
+
+      const perPage = 30;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (state.wbPage > totalPages) state.wbPage = totalPages;
+      const slice = filtered.slice((state.wbPage - 1) * perPage, state.wbPage * perPage);
+
+      const grid = document.getElementById("wordbank-grid");
+      if (slice.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 dark:text-slate-400">কোনো শব্দ পাওয়া যায়নি।</div>`;
+      } else {
+        grid.innerHTML = slice.map(([id, word, en]) => {
+          const key = word.toLowerCase();
+          const isLearned = state.learnedWords.has(key);
+          const isBookmarked = state.bookmarkedWords.has(key);
+          const isActive = state.selectedWord === key;
+          const bn = state.cachedDetails[key]?.bn;
+          const ch = Math.ceil(id / 10);
+          return `
+            <div onclick="inspectWord('${key}', true)"
+              class="cursor-pointer p-4 rounded-2xl border transition hover:shadow-md ${
+                isActive
+                  ? "bg-indigo-50/80 dark:bg-indigo-900/30 border-indigo-500 ring-1 ring-indigo-500"
+                  : "bg-white dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-[11px] font-bold text-slate-400">#${id}</span>
+                  <h4 class="font-en text-base font-extrabold text-slate-900 dark:text-white">${word}</h4>
+                  ${isBookmarked ? `<span class="text-amber-500 text-xs">★</span>` : ""}
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  isLearned ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300" : "bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300"
+                }">${isLearned ? "✓ শেখা" : `Ch ${ch}`}</span>
+              </div>
+              ${bn ? `<p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300 mt-1">${bn}</p>` : ""}
+              <p class="font-en text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${en}</p>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const pag = document.getElementById("wb-pagination");
+      if (totalPages <= 1) {
+        pag.innerHTML = "";
+      } else {
+        pag.innerHTML = `
+          <button onclick="changeWbPage(${state.wbPage - 1})" ${state.wbPage === 1 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-40">← পূর্ববর্তী</button>
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">পৃষ্ঠা ${toBnNum(state.wbPage)} / ${toBnNum(totalPages)}</span>
+          <button onclick="changeWbPage(${state.wbPage + 1})" ${state.wbPage === totalPages ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-40">পরবর্তী →</button>
+        `;
+      }
+    }
+
+    function changeWbPage(p) {
+      state.wbPage = p;
+      renderWordBank();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================================
+       9. 4-MODE IBA / GRE VERBAL QUIZ ENGINE
+       ========================================================================= */
+    function startQuiz() {
+      const qType = document.getElementById("quiz-type-select").value;
+      const scope = document.getElementById("quiz-scope-select").value;
+
+      let pool = [];
+      let count = 10;
+
+      if (scope === "chapter") { pool = getChapterWords(state.activeChapter); count = 10; }
+      else if (scope === "volume") { const s = (state.activeVolume - 1) * 50; pool = MASTER_WORDS.slice(s, s + 50); count = 10; }
+      else if (scope === "learned") { pool = MASTER_WORDS.filter(([, w]) => state.learnedWords.has(w.toLowerCase())); count = Math.min(10, pool.length); }
+      else if (scope === "bookmarked") { pool = MASTER_WORDS.filter(([, w]) => state.bookmarkedWords.has(w.toLowerCase())); count = Math.min(10, pool.length); }
+      else if (scope === "all10") { pool = [...MASTER_WORDS]; count = 10; }
+      else if (scope === "all20") { pool = [...MASTER_WORDS]; count = 20; }
+      else { pool = [...MASTER_WORDS]; count = 30; }
+
+      if (pool.length < 4) {
+        showToast("এই ক্যাটাগরিতে কমপক্ষে ৪টি শব্দ প্রয়োজন।", "error");
+        return;
+      }
+
+      // For synonym/antonym drills, prioritize cached cards with ibaSyn/ibaAnt
+      if (qType === "synonym" || qType === "antonym") {
+        const cachedInPool = pool.filter(([, w]) => {
+          const d = state.cachedDetails[w.toLowerCase()];
+          return d && ((qType === "synonym" && (d.ibaSyn?.length || d.syn?.length)) || (qType === "antonym" && (d.ibaAnt?.length || d.ant?.length)));
+        });
+        if (cachedInPool.length >= 4) {
+          pool = cachedInPool;
+          count = Math.min(count, pool.length);
+        } else {
+          // Fall back to all cached details
+          pool = MASTER_WORDS.filter(([, w]) => state.cachedDetails[w.toLowerCase()]);
+          count = Math.min(10, pool.length);
+          showToast("ক্যাশড IBA/GRE কার্ডগুলো থেকে কুইজ তৈরি করা হয়েছে।", "info");
+        }
+      }
+
+      const selected = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+      const questions = selected.map(([id, word, en]) => {
+        const key = word.toLowerCase();
+        const detail = state.cachedDetails[key];
+
+        // Choose mode for this question
+        let mode = qType;
+        if (qType === "mixed") {
+          const modes = ["meaning"];
+          if (detail?.ibaSyn?.length || detail?.syn?.length) modes.push("synonym");
+          if (detail?.ibaAnt?.length || detail?.ant?.length) modes.push("antonym");
+          mode = modes[Math.floor(Math.random() * modes.length)];
+        }
+
+        if (mode === "synonym" && detail && (detail.ibaSyn?.length || detail.syn?.length)) {
+          const synList = detail.ibaSyn?.length ? detail.ibaSyn : detail.syn;
+          const correctSyn = synList[Math.floor(Math.random() * synList.length)];
+          const distractors = [];
+          while (distractors.length < 3) {
+            const rand = MASTER_WORDS[Math.floor(Math.random() * MASTER_WORDS.length)][1];
+            if (rand.toLowerCase() !== key && rand.toLowerCase() !== correctSyn.toLowerCase() && !distractors.includes(rand)) {
+              distractors.push(rand);
+            }
+          }
+          const options = [{ text: correctSyn, correct: true }, ...distractors.map(d => ({ text: d, correct: false }))].sort(() => Math.random() - 0.5);
+          return { key, word, badge: "IBA/GRE Synonym Drill", prompt: `<span class="font-en text-indigo-600 dark:text-indigo-400 font-extrabold text-xl">${word}</span> — এর সঠিক <strong>সমার্থক শব্দ (Synonym)</strong> কোনটি?`, options };
+        }
+
+        if (mode === "antonym" && detail && (detail.ibaAnt?.length || detail.ant?.length)) {
+          const antList = detail.ibaAnt?.length ? detail.ibaAnt : detail.ant;
+          const correctAnt = antList[Math.floor(Math.random() * antList.length)];
+          const distractors = [];
+          while (distractors.length < 3) {
+            const rand = MASTER_WORDS[Math.floor(Math.random() * MASTER_WORDS.length)][1];
+            if (rand.toLowerCase() !== key && rand.toLowerCase() !== correctAnt.toLowerCase() && !distractors.includes(rand)) {
+              distractors.push(rand);
+            }
+          }
+          const options = [{ text: correctAnt, correct: true }, ...distractors.map(d => ({ text: d, correct: false }))].sort(() => Math.random() - 0.5);
+          return { key, word, badge: "IBA/GRE Antonym Drill", prompt: `<span class="font-en text-rose-600 dark:text-rose-400 font-extrabold text-xl">${word}</span> — এর সঠিক <strong>বিপরীত শব্দ (Antonym)</strong> কোনটি?`, options };
+        }
+
+        // Default: Meaning Match
+        const distractors = [];
+        while (distractors.length < 3) {
+          const rand = MASTER_WORDS[Math.floor(Math.random() * MASTER_WORDS.length)];
+          if (rand[1].toLowerCase() !== key && !distractors.some(d => d[2] === rand[2])) distractors.push(rand);
+        }
+        const options = [{ text: en, correct: true }, ...distractors.map(d => ({ text: d[2], correct: false }))].sort(() => Math.random() - 0.5);
+        return { key, word, badge: "Word Smart I Meaning Match", prompt: `<span class="font-en text-indigo-600 dark:text-indigo-400 font-extrabold text-xl">${word}</span> শব্দটির সঠিক অর্থ কোনটি?`, options };
+      });
+
+      state.quiz = { questions, currentIndex: 0, score: 0, answered: false, selectedIdx: null, finished: false };
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const body = document.getElementById("quiz-body");
+      const statsBar = document.getElementById("quiz-stats-bar");
+      const qState = state.quiz;
+
+      if (qState.questions.length === 0) {
+        statsBar.classList.add("hidden");
+        body.innerHTML = `<div class="text-center py-10 text-sm text-slate-500 dark:text-slate-400">উপর থেকে কুইজের ধরন বেছে নিয়ে <strong>"নতুন কুইজ শুরু করুন"</strong> বাটনে ক্লিক করুন।</div>`;
+        return;
+      }
+
+      statsBar.classList.remove("hidden");
+      const total = qState.questions.length;
+      document.getElementById("quiz-score-badge").textContent = `স্কোর: ${toBnNum(qState.score)} / ${toBnNum(total)}`;
+
+      if (qState.finished) {
+        document.getElementById("quiz-q-counter").textContent = "কুইজ সম্পন্ন!";
+        document.getElementById("quiz-progress-bar").style.width = "100%";
+        const pct = Math.round((qState.score / total) * 100);
+        body.innerHTML = `
+          <div class="text-center py-8 space-y-4">
+            <div class="text-4xl">${pct >= 80 ? "🏆" : pct >= 50 ? "👏" : "📚"}</div>
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white">আপনার স্কোর: ${toBnNum(qState.score)} / ${toBnNum(total)} (${toBnNum(pct)}%)</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">IBA ও বাংলাদেশ ব্যাংক পরীক্ষার জন্য দারুণ অনুশীলন!</p>
+            <button onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">আবার খেলুন</button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = qState.questions[qState.currentIndex];
+      document.getElementById("quiz-q-counter").textContent = `প্রশ্ন ${toBnNum(qState.currentIndex + 1)} / ${toBnNum(total)}`;
+      document.getElementById("quiz-progress-bar").style.width = `${Math.round(((qState.currentIndex + (qState.answered ? 1 : 0)) / total) * 100)}%`;
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let cls = "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-800 dark:text-slate-200";
+        if (qState.answered) {
+          if (opt.correct) cls = "bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold";
+          else if (idx === qState.selectedIdx) cls = "bg-rose-50 dark:bg-rose-900/30 border-rose-500 text-rose-800 dark:text-rose-200";
+          else cls = "bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-60";
+        }
+        return `<button onclick="answerQuiz(${idx})" ${qState.answered ? "disabled" : ""} class="w-full text-left p-4 rounded-xl border transition text-sm font-en font-medium ${cls}">${opt.text}</button>`;
+      }).join("");
+
+      const detail = state.cachedDetails[q.key];
+      const feedbackHtml = qState.answered ? `
+        <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm space-y-1 flex-1 min-w-[200px]">
+            ${detail?.bn ? `<p class="font-bold text-indigo-800 dark:text-indigo-200">${q.word} = ${detail.bn}</p>` : `<p class="font-en font-bold text-indigo-800 dark:text-indigo-200">${q.word}: ${WORD_BY_KEY[q.key]?.en}</p>`}
+            ${detail?.trick ? `<p class="text-xs text-slate-700 dark:text-slate-300">💡 ${detail.trick}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="inspectWord('${q.key}', true)" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300">বিস্তারিত</button>
+            <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">${qState.currentIndex + 1 === total ? "ফলাফল দেখুন" : "পরবর্তী প্রশ্ন →"}</button>
+          </div>
+        </div>
+      ` : "";
+
+      body.innerHTML = `
+        <div>
+          <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">${q.badge}</span>
+          <div class="mt-3 text-base sm:text-lg font-medium text-slate-900 dark:text-white leading-relaxed">${q.prompt}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${optionsHtml}</div>
+        ${feedbackHtml}
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+      state.quiz.selectedIdx = idx;
+      if (state.quiz.questions[state.quiz.currentIndex].options[idx].correct) state.quiz.score += 1;
+      renderQuiz();
+    }
+
+    function nextQuizQuestion() {
+      if (state.quiz.currentIndex + 1 >= state.quiz.questions.length) state.quiz.finished = true;
+      else { state.quiz.currentIndex += 1; state.quiz.answered = false; state.quiz.selectedIdx = null; }
+      renderQuiz();
+    }
+
+    /* =========================================================================
+       10. NAVIGATION, BACKUP & EVENT HANDLERS
+       ========================================================================= */
+    function selectVolume(volId) {
+      state.activeVolume = volId;
+      const firstCh = (volId - 1) * 5 + 1;
+      renderVolumeTabs();
+      selectChapter(firstCh);
+    }
+
+    function selectChapter(chId) {
+      state.activeChapter = chId;
+      state.activeVolume = Math.ceil(chId / 5);
+      renderVolumeTabs();
+      renderChapterPills();
+      renderStory();
+
+      const chWords = getChapterWords(chId);
+      if (chWords.length > 0 && !chWords.some(([, w]) => w.toLowerCase() === state.selectedWord)) {
+        state.selectedWord = chWords[0][1].toLowerCase();
+        renderInspector(false);
+      }
+
+      if (!state.cachedStories[chId]) {
+        generateChapterWithAI(chId, false);
+      }
+    }
+
+    function inspectWord(wordKey, openMobile = false) {
+      if (!WORD_BY_KEY[wordKey]) return;
+      state.selectedWord = wordKey;
+      renderInspector(openMobile);
+      if (state.activeTab === "story") renderStory();
+      if (state.activeTab === "wordbank") renderWordBank();
+
+      if (!state.cachedDetails[wordKey]) {
+        fetchSingleWordWithAI(wordKey);
+      }
+    }
+
+    function toggleLearned(wordKey) {
+      if (state.learnedWords.has(wordKey)) state.learnedWords.delete(wordKey);
+      else state.learnedWords.add(wordKey);
+      saveLearned();
+      updateProgressUI();
+      renderChapterPills();
+      renderInspector(false);
+      if (state.activeTab === "story") renderStory();
+      if (state.activeTab === "wordbank") renderWordBank();
+    }
+
+    function toggleBookmark(wordKey) {
+      if (state.bookmarkedWords.has(wordKey)) state.bookmarkedWords.delete(wordKey);
+      else state.bookmarkedWords.add(wordKey);
+      saveBookmarks();
+      updateProgressUI();
+      renderInspector(false);
+      if (state.activeTab === "story") renderStory();
+      if (state.activeTab === "wordbank") renderWordBank();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ["story", "wordbank", "quiz"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".main-tab").forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? "main-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 shrink-0 bg-indigo-600 text-white shadow-sm"
+          : "main-tab px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 shrink-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
+      });
+      if (tabName === "wordbank") renderWordBank();
+      if (tabName === "quiz" && state.quiz.questions.length === 0) startQuiz();
+    }
+
+    function exportBackup() {
+      const payload = {
+        version: 2,
+        edition: "WordSmartI_850_IBA_GRE",
+        exportedAt: new Date().toISOString(),
+        learnedWords: [...state.learnedWords],
+        bookmarkedWords: [...state.bookmarkedWords],
+        cachedStories: state.cachedStories,
+        cachedDetails: state.cachedDetails
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wordsmart1_850_iba_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("ব্যাকআপ ফাইল ডাউনলোড হয়েছে!", "success");
+    }
+
+    function importBackup(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.learnedWords)) {
+            state.learnedWords = new Set(data.learnedWords.filter(k => WORD_BY_KEY[k]));
+            saveLearned();
+          }
+          if (Array.isArray(data.bookmarkedWords)) {
+            state.bookmarkedWords = new Set(data.bookmarkedWords.filter(k => WORD_BY_KEY[k]));
+            saveBookmarks();
+          }
+          if (data.cachedStories && typeof data.cachedStories === "object") {
+            state.cachedStories = { ...PRELOADED_STORIES, ...data.cachedStories };
+            saveStories();
+          }
+          if (data.cachedDetails && typeof data.cachedDetails === "object") {
+            state.cachedDetails = { ...PRELOADED_DETAILS, ...data.cachedDetails };
+            saveDetails();
+          }
+          updateProgressUI();
+          renderChapterPills();
+          renderStory();
+          renderInspector(false);
+          if (state.activeTab === "wordbank") renderWordBank();
+          showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!", "success");
+        } catch (err) {
+          showToast("সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateThemeIcons() {
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("icon-sun").classList.toggle("hidden", !isDark);
+      document.getElementById("icon-moon").classList.toggle("hidden", isDark);
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      updateThemeIcons();
+      updateProgressUI();
+      initWordBankFilters();
+      renderVolumeTabs();
+      renderChapterPills();
+      renderStory();
+      renderInspector(false);
+
+      document.querySelectorAll(".main-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        const isDark = document.documentElement.classList.contains("dark");
+        try { localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light"); } catch (e) {}
+        updateThemeIcons();
+      });
+
+      document.getElementById("btn-font-dec").addEventListener("click", () => {
+        if (state.fontSizeLevel > -1) { state.fontSizeLevel--; renderStory(); }
+      });
+      document.getElementById("btn-font-inc").addEventListener("click", () => {
+        if (state.fontSizeLevel < 2) { state.fontSizeLevel++; renderStory(); }
+      });
+
+      document.getElementById("btn-preload-volume").addEventListener("click", preloadCurrentVolume);
+      document.getElementById("btn-cancel-preload").addEventListener("click", () => {
+        state.cancelPreloadFlag = true;
+      });
+
+      document.getElementById("btn-export").addEventListener("click", exportBackup);
+      document.getElementById("btn-import").addEventListener("click", () => document.getElementById("import-file-input").click());
+      document.getElementById("import-file-input").addEventListener("change", e => {
+        if (e.target.files?.[0]) importBackup(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      document.getElementById("search-input").addEventListener("input", e => {
+        state.wbSearch = e.target.value;
+        state.wbPage = 1;
+        renderWordBank();
+      });
+      document.getElementById("wb-volume-select").addEventListener("change", e => {
+        state.wbVolume = e.target.value;
+        state.wbPage = 1;
+        renderWordBank();
+      });
+      document.querySelectorAll(".wb-filter").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.wbFilter = btn.dataset.filter;
+          state.wbPage = 1;
+          document.querySelectorAll(".wb-filter").forEach(b => {
+            const active = b.dataset.filter === state.wbFilter;
+            b.className = active
+              ? "wb-filter px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+              : "wb-filter px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400";
+          });
+          renderWordBank();
+        });
+      });
+
+      document.getElementById("btn-quiz-start").addEventListener("click", startQuiz);
+
+      document.getElementById("mobile-modal-backdrop").addEventListener("click", e => {
+        if (e.target.id === "mobile-modal-backdrop") closeMobileModal();
+      });
+    });
+  </script>
+</body>
+</html>
